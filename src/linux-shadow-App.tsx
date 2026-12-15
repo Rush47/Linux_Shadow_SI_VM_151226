@@ -3,12 +3,12 @@ import { Shield, ShieldAlert } from 'lucide-react';
 import {
   ensureOperatorShieldSession,
   shieldFetch,
-} from './core/clientShieldSession';
+} from './core/linux-shadow-clientShieldSession';
 import type {
   DoubleVpnPatch,
   VmTransmissionState,
   VpnProtocol,
-} from './types/transmission';
+} from './types/linux-shadow-transmission';
 
 type ApiResult = {
   ok: boolean;

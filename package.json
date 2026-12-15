@@ -1,15 +1,15 @@
 {
-  "name": "shadow-si-v2",
+  "name": "linux-shadow-si-vm",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
+    "dev": "tsx linux-shadow-server.ts",
     "build": "vite build",
-    "start": "tsx server.ts",
+    "start": "tsx linux-shadow-server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "test": "node --import tsx --test src/core/doubleVpnGuard.test.ts",
+    "test": "node --import tsx --test src/core/linux-shadow-doubleVpnGuard.test.ts",
     "lint": "tsc --noEmit",
     "check": "npm run lint && npm test && npm run build"
   },
