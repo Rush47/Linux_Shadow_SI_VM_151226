@@ -48,6 +48,8 @@ export function writePrivateState(file: string, value: unknown): void {
     fs.fsyncSync(fd);
     fs.closeSync(fd); fd = undefined;
     fs.renameSync(temp, file);
+    const directoryFd = fs.openSync(dir, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
+    try { fs.fsyncSync(directoryFd); } finally { fs.closeSync(directoryFd); }
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
     try { fs.unlinkSync(temp); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }

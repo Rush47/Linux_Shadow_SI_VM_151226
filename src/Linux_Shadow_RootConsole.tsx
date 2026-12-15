@@ -21,7 +21,7 @@ export default function RootConsole() {
         signal: AbortSignal.timeout(35000),
       });
       const data = await response.json();
-      if (!data.report) throw new Error(data.error || 'Brak raportu.');
+      if (!data.report) { setError(typeof data.error === 'string' ? data.error : 'Brak raportu.'); return; }
       setReport(data.report);
     } catch { setError('Brak potwierdzenia wykonania. Nie ponawiaj automatycznie. Sprawdź sesję i VM.'); }
     finally { setBusy(false); setCredential(''); }

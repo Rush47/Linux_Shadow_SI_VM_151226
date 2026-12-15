@@ -38,14 +38,16 @@ app.set('trust proxy', false);
 
 type OperatorSession = {
   sessionId: string;
-  token: string;
   expiresAtMs: number;
+  lastUsedAtMs: number;
 };
 
 const sessions = new Map<string, OperatorSession>();
 const loginFailures = new CredentialFailureLimiter();
 const rootFailures = new CredentialFailureLimiter();
 const MAX_SESSIONS = 128;
+const SESSION_IDLE_MS = 15 * 60 * 1000;
+const sessionKey = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
 
 function allowCredentialAttempt(req: express.Request, res: express.Response, limiter: CredentialFailureLimiter): boolean {
   const wait = limiter.retryAfter(req.ip ?? 'unknown');
@@ -71,11 +73,20 @@ function loadState(): VmTransmissionState {
     const parsed = JSON.parse(stored) as Partial<VmTransmissionState>;
     if (parsed.doubleVpn) {
       const base = createInitialState();
-      return { ...base, doubleVpn: stripUnverifiedVpnState({
+      const sanitized = stripUnverifiedVpnState({
         ...base.doubleVpn, ...parsed.doubleVpn,
         hop1: { ...base.doubleVpn.hop1, ...parsed.doubleVpn.hop1 },
         hop2: { ...base.doubleVpn.hop2, ...parsed.doubleVpn.hop2 },
-      }) } as VmTransmissionState;
+      });
+      // Rebuild only allowlisted configuration fields, never hydrate arbitrary saved objects.
+      const patch: DoubleVpnPatch = { requestedMode: sanitized.requestedMode };
+      for (const key of ['hop1','hop2'] as const) {
+        const hop = sanitized[key];
+        patch[key] = { name: hop.name, protocol: hop.protocol, ...(hop.endpoint ? { endpoint: hop.endpoint } : {}) };
+      }
+      const checked = applyDoubleVpnPatch(base, patch);
+      if (!checked.ok) throw new Error('Invalid stored policy.');
+      return checked.state as VmTransmissionState;
     }
   } catch {
     securityAudit('state_invalid');
@@ -105,13 +116,16 @@ function getSession(req: express.Request): OperatorSession | null {
   const token =
     req.header('x-shadow-session') ??
     req.header('authorization')?.replace(/^Bearer\s+/i, '');
-  if (!token) return null;
-  const session = sessions.get(token);
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const key = sessionKey(token);
+  const session = sessions.get(key);
   if (!session) return null;
-  if (session.expiresAtMs <= Date.now()) {
-    sessions.delete(token);
+  const now = Date.now();
+  if (session.expiresAtMs <= now || session.lastUsedAtMs + SESSION_IDLE_MS <= now) {
+    sessions.delete(key);
     return null;
   }
+  session.lastUsedAtMs = now;
   return session;
 }
 
@@ -146,6 +160,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// Browser requests from other sites must not reach the protected API.
+app.use(['/api', '/v1'], (req, res, next) => {
+  const site = req.header('sec-fetch-site');
+  if (site === 'cross-site' || site === 'same-site') {
+    res.status(403).json({ ok: false, error: 'Niedozwolone źródło żądania.' });
+    return;
+  }
+  next();
+});
 // Reject non-internal traffic before parsing bodies.
 app.use(express.json({ limit: '32kb', strict: true }));
 
@@ -165,7 +188,7 @@ app.post('/api/security/shield/session', (req, res) => {
   }
   loginFailures.clear(req.ip ?? 'unknown');
   const now = Date.now();
-  for (const [key, session] of sessions) if (session.expiresAtMs <= now) sessions.delete(key);
+  for (const [key, session] of sessions) if (session.expiresAtMs <= now || session.lastUsedAtMs + SESSION_IDLE_MS <= now) sessions.delete(key);
   if (sessions.size >= MAX_SESSIONS) {
     res.status(429).json({ ok: false, error: 'Limit aktywnych sesji. Zakończ nieużywaną sesję.' });
     return;
@@ -173,7 +196,7 @@ app.post('/api/security/shield/session', (req, res) => {
   const sessionId = crypto.randomBytes(16).toString('hex');
   const token = crypto.randomBytes(32).toString('base64url');
   const expiresAtMs = Date.now() + 60 * 60 * 1000;
-  sessions.set(token, { sessionId, token, expiresAtMs });
+  sessions.set(sessionKey(token), { sessionId, expiresAtMs, lastUsedAtMs: now });
   securityAudit('login_success', { sessionId, source: req.ip ?? 'unknown' });
   res.json({
     ok: true,
@@ -187,7 +210,8 @@ app.post('/api/security/shield/session', (req, res) => {
 app.delete('/api/security/shield/session', (req, res) => {
   const session = getSession(req);
   if (!session) { res.status(403).json({ ok: false }); return; }
-  sessions.delete(session.token);
+  const token = req.header('x-shadow-session') ?? req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
+  sessions.delete(sessionKey(token));
   securityAudit('logout', { sessionId: session.sessionId });
   res.status(204).end();
 });
@@ -229,7 +253,7 @@ app.post('/api/vm/root/execute', async (req, res) => {
   if (rootBusy) { res.status(409).json({ ok: false, error: 'Wykonawca zajęty.' }); return; }
   rootBusy = true;
   try {
-    const secrets = [operatorToken, rootCredential, ...Array.from(sessions.keys()), ...Object.entries(process.env)
+    const secrets = [operatorToken, rootCredential, req.header('x-shadow-session') ?? '', req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? '', ...Object.entries(process.env)
       .filter(([name, value]) => value && value.length >= 8 && /TOKEN|SECRET|PASSWORD|KEY|CREDENTIAL|AUTH/i.test(name))
       .map(([, value]) => value!)];
     securityAudit('root_requested', { sessionId: getSession(req)?.sessionId ?? 'unknown' });

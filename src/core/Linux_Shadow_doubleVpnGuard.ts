@@ -81,7 +81,7 @@ export function applyDoubleVpnPatch(
   nowIso = new Date().toISOString()
 ): { ok: true; state: VmTransmissionState; logMessage: string; blocked: boolean } | { ok: false; error: string } {
   const cur = state.doubleVpn;
-  const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+  const isRecord = (value: unknown): boolean => !!value && typeof value === 'object' && !Array.isArray(value);
   const invalid = { ok: false as const, error: 'Nieprawidłowa struktura aktualizacji polityki VPN.' };
   if (!isRecord(patch) || Object.keys(patch).some(k => !['requestedMode','hop1','hop2','restoreDoubleVpn'].includes(k))) return invalid;
   if (patch.restoreDoubleVpn !== undefined && typeof patch.restoreDoubleVpn !== 'boolean') return invalid;
