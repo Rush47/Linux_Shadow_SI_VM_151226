@@ -1,18 +1,29 @@
-name: Final_client_28 CI
-
+name: Build, tests and dependency security
 on:
   push:
     branches: [main]
   pull_request:
-
+  schedule:
+    - cron: '27 5 * * 1'
 permissions:
   contents: read
-
 jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun audit
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -23,3 +34,4 @@ jobs:
       - run: bun run lint
       - run: bun run test
       - run: bun run build
+        if: always()
