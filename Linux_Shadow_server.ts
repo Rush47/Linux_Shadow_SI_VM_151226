@@ -168,18 +168,7 @@ app.get('/api/state', (req, res) => {
 app.post('/api/vm/double-vpn', (req, res) => {
   if (!requireSession(req, res)) return;
   const patch = (req.body && typeof req.body === 'object' ? req.body : {}) as DoubleVpnPatch;
-  if (patch.restoreDoubleVpn) {
-    const restored = applyDoubleVpnPatch(vmState, { restoreDoubleVpn: true });
-    if (!restored.ok) {
-      res.status(400).json(restored);
-      return;
-    }
-    vmState = restored.state;
-    persistState();
-    res.json({ ok: true, blocked: restored.blocked, message: restored.logMessage, state: vmState });
-    return;
-  }
-  const updated = applyDoubleVpnPatch(vmState, patch);
+  const updated = applyDoubleVpnPatch(vmState, patch.restoreDoubleVpn ? { restoreDoubleVpn: true } : patch);
   if (!updated.ok) {
     res.status(400).json(updated);
     return;

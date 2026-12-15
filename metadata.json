@@ -1,6 +1,6 @@
 {
   "name": "Linux_Shadow",
-  "description": "Linux_Shadow — lokalny panel polityki Double VPN",
+  "description": "Linux_Shadow — panel operatora Double VPN i konsola VM",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

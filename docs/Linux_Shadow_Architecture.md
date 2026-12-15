@@ -7,13 +7,15 @@
 | `Linux_Shadow_server.ts` | Express, sesje operatora, filtrowanie sieci, API, serwowanie wyłącznie gotowego dist |
 | `server.ts` | zgodnościowy punkt wejścia importujący właściwy serwer |
 | `src/Linux_Shadow_main.tsx` | uruchomienie React |
-| `src/Linux_Shadow_App.tsx` | logowanie, formularze dwóch hopów, podgląd polityki |
+| `src/Linux_Shadow_App.tsx` | logowanie, dwa węzły, podgląd polityki |
+| `src/Linux_Shadow_RootConsole.tsx` | konsola i raporty ROOT |
+| `src/core/Linux_Shadow_rootExecutor.ts` | kontrakt izolowanego wykonawcy |
 | `src/Linux_Shadow_index.css` | warstwa stylów |
 | `src/core/Linux_Shadow_doubleVpnGuard.ts` | reguły polityki Double VPN |
 | `src/core/Linux_Shadow_doubleVpnGuard.test.ts` | testy reguł |
 | `src/core/Linux_Shadow_serverSecurity.ts` | sprawdzanie poświadczenia i adresu IP |
 | `src/core/Linux_Shadow_clientShieldSession.ts` | sesja klienta w pamięci |
-| `src/types/Linux_Shadow_transmission.ts` | typy danych, w tym definicje historyczne |
+| `src/types/Linux_Shadow_transmission.ts` | typy polityki Double VPN |
 | `data/vm-transmission-state.json` | lokalny stan w czasie działania |
 
 Przepływ: przeglądarka → kontrola adresu źródłowego → API Express → sesja operatora → walidacja polityki → zapis JSON. Nie ma backendu VPN ani wywołań systemowych konfigurujących tunele.

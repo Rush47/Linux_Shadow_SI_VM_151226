@@ -204,29 +204,3 @@ export function applyDoubleVpnPatch(
     },
   };
 }
-
-export function recordDoubleVpnBlockedAttempt(
-  state: VmTransmissionState,
-  actionLabel: string,
-  nowIso = new Date().toISOString()
-): { state: VmTransmissionState; reason: string } {
-  const gate = evaluateDoubleVpnGate(state.doubleVpn);
-  const reason =
-    gate.reason ??
-    'Zablokowano operację — wymagane jest aktywne połączenie Double VPN.';
-
-  return {
-    reason,
-    state: {
-      ...state,
-      doubleVpn: {
-        ...state.doubleVpn,
-        tunnelActive: false,
-        killSwitchEngaged: true,
-        blockReason: reason,
-        blockedAttemptsCount: state.doubleVpn.blockedAttemptsCount + 1,
-        lastVerifiedAt: nowIso,
-      },
-    },
-  };
-}

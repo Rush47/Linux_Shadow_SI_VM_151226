@@ -1,8 +1,8 @@
-# Linux_Shadow — Double VPN
+# Linux_Shadow — panel operatora
 
-Aktualna gałąź `main` zawiera panel WWW do konfiguracji i odczytu **polityki Double VPN**. To aplikacja React + TypeScript z backendem Node.js/Express i Vite; nie jest to obraz ISO, pełny system Linux, rzeczywisty klient WireGuard ani maszyna wirtualna.
+Aktualna gałąź `main` zawiera panel WWW do konfiguracji **polityki Double VPN** oraz konsolę ROOT z raportami dla dedykowanego wykonawcy VM. To aplikacja React + TypeScript z backendem Node.js/Express i Vite; nie jest to obraz ISO, pełny system Linux, rzeczywisty klient WireGuard ani maszyna wirtualna.
 
-> **Zakres:** obecna wersja została wcześniej ograniczona do Double VPN. Czat AI, MCP, agenci, modele AI, RAID i wewnętrzny silnik synchronizacji GitHub nie są dostępne w aktualnym `main`. Pełną wcześniejszą wersję zachowano osobno na [linux-shadow-branding](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/tree/linux-shadow-branding). Nie scalaj tej gałęzi automatycznie z aktualnym panelem.
+> **Zakres:** obecna wersja obejmuje Double VPN i konsolę ROOT z zewnętrznym wykonawcą. Czat AI, MCP, agenci, modele AI, RAID i wewnętrzny silnik synchronizacji GitHub nie są dostępne w aktualnym `main`. Pełną wcześniejszą wersję zachowano osobno na [linux-shadow-branding](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/tree/linux-shadow-branding). Nie scalaj tej gałęzi automatycznie z aktualnym panelem.
 
 Panel operatora: stan polityki, dwa węzły, jawny zapis zmian, ręczne odświeżenie i wylogowanie. Brak automatycznego odświeżania oraz telemetrii VPN hosta.
 
@@ -63,7 +63,6 @@ Pełny przewodnik: [Linux_Shadow_AI_Studio.md](docs/Linux_Shadow_AI_Studio.md). 
 - [Instalacja, konfiguracja i eksploatacja](docs/Linux_Shadow_Deployment.md)
 - [Architektura, API i zakres funkcji](docs/Linux_Shadow_Architecture.md)
 - [Polityka bezpieczeństwa i ograniczenia](SECURITY.md)
-- [Historyczna dokumentacja Generative UI](docs/Linux_Shadow_generative-ui.md) — nie dotyczy obecnego panelu.
 
 ## Branding
 

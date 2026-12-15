@@ -1,6 +1,6 @@
 # Linux_Shadow — uruchomienie w Google AI Studio
 
-Instrukcja dotyczy aktualnej wersji **Double VPN** z gałęzi `main`. Stan dokumentacji: 15 grudnia 2026 r. AI Studio Build udostępnia środowisko React/Node.js i import z GitHub, a nie pełny system Debian ani nieograniczony dostęp root.
+Instrukcja dotyczy aktualnej wersji **Double VPN + konsola ROOT** z gałęzi `main`. Stan dokumentacji: 15 grudnia 2026 r. AI Studio Build udostępnia środowisko React/Node.js i import z GitHub, a nie pełny system Debian ani nieograniczony dostęp root.
 
 ## 1. Przygotowanie
 
@@ -84,3 +84,5 @@ W Settings → GitHub sprawdź konto, repozytorium oraz gałąź. Wbudowana inte
 
 - [Google AI for Developers: Build apps in Google AI Studio](https://ai.google.dev/gemini-api/docs/aistudio-build-mode) — oficjalny opis Build, GitHub i sekretów (sprawdzony 15.12.2026).
 - [README projektu](../README.md) i [architektura](Linux_Shadow_Architecture.md).
+
+Konsola ROOT wymaga osobnego, zweryfikowanego wykonawcy VM; [konfiguracja](Linux_Shadow_ROOT.md). Sam podgląd AI Studio go nie zapewnia.
