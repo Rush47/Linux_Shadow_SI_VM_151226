@@ -1,25 +1,37 @@
-name: Final_client_28 CI
-
+name: Build, tests and dependency security
 on:
   push:
     branches: [main]
   pull_request:
-
+  schedule:
+    - cron: '27 5 * * 1'
 permissions:
   contents: read
-
 jobs:
-  verify:
+  audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - uses: actions/setup-node@v4
+      - run: bun audit
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run test
       - run: bun run build
+        if: always()
