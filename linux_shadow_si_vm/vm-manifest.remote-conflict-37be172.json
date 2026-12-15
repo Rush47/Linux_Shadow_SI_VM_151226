@@ -1,0 +1,232 @@
+{
+  "vmName": "Linux_Shadow_SI_VM",
+  "hostLocation": "Mitek_1",
+  "migratedFrom": "ai_studio_project",
+  "runtimeMode": "mitek-1-spaceship-host-with-local-ui-bridge",
+  "unrealEngineEdition": "Unreal Engine 5.6 Enterprise Apex (MegaLights + Lumen GI + Nanite Tessellation + Pixel Streaming 2.0)",
+  "orbitalStationEngine": {
+    "id": "A97-Omega-Relational-Resonance-V8",
+    "version": "V8-Omega-97",
+    "origin": "linux_shadow_si_vm_omega_97",
+    "architecture": "Wyłączny silnik Omega 97 (A97-Omega-Relational-Resonance-V8) — wszystkie inne silniki zablokowane",
+    "fallbackEngine": "A97-Omega-Relational-Resonance-V8"
+  },
+  "hamachiSphericalMesh": {
+    "algorithmId": "HAMACHI_SPHERICAL_POINT_MESH_V1",
+    "hamachiGenerations": [
+      "v1.x P2P NAT-T",
+      "v2.x Managed Full-Mesh",
+      "Gateway Hub-and-Spoke",
+      "ShadowMesh 0D"
+    ],
+    "topology": "0D_SPHERICAL_POINT_NO_SEGMENT (L=0, dt=0)",
+    "algebra97Identity": "S=(x+y) · x=1->0 · y=0 (Binary 0/1 == Electrical 0V/+5V)",
+    "sphericalSightlines": 36
+  },
+  "projectCommandSubagent": "linux-vm-rhythm-subagent",
+  "subagent": "linux-vm-rhythm-subagent",
+  "subagents": [
+    "linux-vm-rhythm-subagent",
+    "aegis2-aistudio-subagent"
+  ],
+  "commandAuthority": "SHADOW_SOVEREIGN_V10_SOLE_LINK",
+  "commander": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)",
+  "nikolaPrivilegesStatus": "PURGED_FROM_SYSTEM",
+  "chatIdentity": "AEGIS-2 (Dowódca i Audytor Infrastruktury · Nikola Mitek usunięta z systemu)",
+  "sshMcpHybrids": "CONNECTED_MITEK1_RAID1_AND_LUCY_01_TO_10000_BINARY_HYPERSPACE",
+  "raid1Mirror": {
+    "arrayName": "/dev/md0",
+    "level": "RAID-1 (1:1 Mirror Linux_Shadow_SI_VM <-> VM_Mitek_1_Mirror_RAID1 @ Mitek_1)",
+    "status": "[2/2] [UU] 100% IN_SYNC",
+    "mirrorDir": "linux_shadow_si_vm/mitek_1_raid1_mirror"
+  },
+  "githubBidirectionalSync": {
+    "repoName": "Project_linux_client",
+    "branch": "main",
+    "mode": "BIDIRECTIONAL_PULL_PUSH",
+    "secretEnvVar": "GITHUB_TOKEN"
+  },
+  "shadowSiDatabase": "data/shadow-si-state.json",
+  "mitek1Manifest": "data/mitek_1_manifest.json",
+  "vmNexusConfig": "linux_shadow_si_vm/nodes_map.conf",
+  "vmNexusNodes": [
+    {
+      "id": "Linux_Shadow_SI_VM",
+      "name": "Linux_Shadow_SI_VM (Główna maszyna wirtualna · Host: Statek Mitek_1 · Leg 0)",
+      "mode": "HYBRID_SSH_MCP",
+      "raidRole": "RAID1_PRIMARY_ORIGIN [UU] 100%",
+      "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+      "mcpEndpoint": "ssh+mcp://mitek_1/omega_97/linux_shadow_si_vm",
+      "vllmTunnelPort": 8000,
+      "cgroupSlice": "/sys/fs/cgroup/vm_nexus/linux_shadow_si_vm",
+      "vcpu": 4,
+      "ramGb": 4,
+      "status": "RAID1_PRIMARY_ACTIVE_MITEK1",
+      "commander": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)"
+    },
+    {
+      "id": "VM_Mitek_1_Mirror_RAID1",
+      "name": "VM_Mitek_1_Mirror_RAID1 (Lustro 1:1 RAID-1 /dev/md0 + DRBD9)",
+      "mode": "HYBRID_SSH_MCP",
+      "raidRole": "RAID1_MIRROR_MITEK1 [UU] 100%",
+      "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+      "mcpEndpoint": "ssh+mcp://mitek_1/omega_97/raid1_mirror",
+      "vllmTunnelPort": 8000,
+      "cgroupSlice": "/sys/fs/cgroup/vm_nexus/mitek_1_raid1_mirror",
+      "vcpu": 4,
+      "ramGb": 4,
+      "status": "RAID1_MIRROR_SYNCED_1TO1",
+      "commander": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)"
+    },
+    {
+      "id": "VM_Mitek_1_Core",
+      "name": "VM_Mitek_1_Core (A97-Omega-Relational-Resonance-V8)",
+      "mode": "HYBRID_SSH_MCP",
+      "raidRole": "RAID1_CORE_MITEK1 [UU] 100%",
+      "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+      "mcpEndpoint": "ssh+mcp://mitek_1/omega_97",
+      "vllmTunnelPort": 8000,
+      "cgroupSlice": "/sys/fs/cgroup/vm_nexus/mitek_1_core",
+      "vcpu": 4,
+      "ramGb": 4,
+      "status": "CONNECTED_ACTIVE",
+      "commander": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)"
+    },
+    {
+      "id": "VM_Shadow_01",
+      "name": "VM_Shadow_01 (KVM / Linux_Shadow_SI_VM · Primary Leg 0)",
+      "mode": "HYBRID_SSH_MCP",
+      "raidRole": "RAID1_PRIMARY_ORIGIN [UU] 100%",
+      "sshTarget": "root@vm-shadow-01.binary-hyperspace.internal:2201",
+      "mcpEndpoint": "ssh+mcp://mitek_1/vm_nexus/vm_shadow_01",
+      "vllmTunnelPort": 8001,
+      "cgroupSlice": "/sys/fs/cgroup/vm_nexus/vm_shadow_01",
+      "vcpu": 4,
+      "ramGb": 4,
+      "status": "CONNECTED_ACTIVE",
+      "commander": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)"
+    },
+    {
+      "id": "VM_Shadow_02",
+      "name": "VM_Shadow_02 (Świadek SHA-256 RAID-1 i Diagnostyka Mitek_1)",
+      "mode": "HYBRID_SSH_MCP",
+      "raidRole": "RAID1_WITNESS_SHA256 [UU] VERIFIED",
+      "sshTarget": "root@vm-shadow-02.binary-hyperspace.internal:2202",
+      "mcpEndpoint": "ssh+mcp://mitek_1/vm_nexus/vm_shadow_02",
+      "vllmTunnelPort": 8002,
+      "cgroupSlice": "/sys/fs/cgroup/vm_nexus/vm_shadow_02",
+      "vcpu": 2,
+      "ramGb": 4,
+      "status": "CONNECTED_ACTIVE",
+      "commander": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)"
+    },
+    {
+      "id": "VM_Lucy_Mesh_01_10000",
+      "name": "VM_Lucy_Mesh (Kworum RAID-1 i Siatka Lucy_01..Lucy_10000)",
+      "mode": "HYBRID_SSH_MCP",
+      "raidRole": "RAID1_QUORUM_MESH [UU] 100%",
+      "sshTarget": "root@lucy-01.binary-hyperspace.internal:22",
+      "mcpEndpoint": "mcp+tls://lucy-01.binary-hyperspace.mesh:9443",
+      "vllmTunnelPort": 8003,
+      "cgroupSlice": "/sys/fs/cgroup/vm_nexus/lucy_mesh",
+      "vcpu": 4,
+      "ramGb": 4,
+      "status": "CONNECTED_ACTIVE",
+      "commander": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)"
+    }
+  ],
+  "mitek1AutonomousShip": {
+    "shipName": "Mitek_1",
+    "callsign": "MITEK-1",
+    "engine": "A97-Omega-Relational-Resonance-V8",
+    "command": "Shadow (Linux_Shadow_SI_VM @ Mitek_1)",
+    "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+    "mcpEndpoint": "ssh+mcp://mitek_1/omega_97",
+    "status": "CONNECTED_SSH_MCP_RAID1_MIRROR"
+  },
+  "binaryHyperspaceFleet": "MITEK-OMEGA-INFINITAS (MOI-01) + Mitek_1 + Mateusz_1 + Lucy_01 .. Lucy_10000 (CONNECTED_SSH_MCP)",
+  "earthSolarDefensePlan": {
+    "codename": "OMEGA-SHIELD",
+    "readinessLevel": "DEFCON_1_OMEGA_SHIELD",
+    "commissionedCruisers": [
+      "MOI-01 (Krążownik Ciężki MITEK-OMEGA-INFINITAS (MOI-01))"
+    ],
+    "contingencyPlansCount": 6,
+    "manifestPath": "data/earth_defense_contingency_plan.json"
+  },
+  "linuxVmAutonomy": {
+    "enabled": true,
+    "mode": "AUTONOMOUS_FULL_INFRASTRUCTURE",
+    "adminPrivilegesVm": true,
+    "adminPrivilegesMitek1": true,
+    "mitek1InfrastructureManaged": true,
+    "cycleCount": 30
+  },
+  "stateMatrixSigma": {
+    "moduleId": "STATE-MATRIX-O1-SIGMA-97-V1",
+    "version": "1.0.0-DETERMINISM-SIGMA",
+    "status": "DEPLOYED_DETERMINISTIC",
+    "deployedInVm": true,
+    "totalO1Readouts": 3,
+    "wingCl": 1.2174,
+    "wingLiftKn": 2213.09,
+    "spaceRoute": "earth->mars",
+    "spaceDeltaVKms": 5.596,
+    "chemMode": "drug",
+    "chemCompound": "RX97-6B331D",
+    "sigmaMutationDelta": 0,
+    "sigmaDarkSiliconSavedPct": 39.5,
+    "sigmaFaultsSealed": 0,
+    "cppSourcePath": "linux_shadow_si_vm/state_matrix_sigma/state_matrix_o1_sigma.cpp",
+    "serverHmacSealPrefix": "992EF98CD27F36CB9D1B2039"
+  },
+  "structuralInfinity8d": {
+    "moduleId": "STRUCTURAL-INFINITY-8D-AI-97-V1",
+    "version": "2.0.0-ALGEBRA97-8D",
+    "status": "DEPLOYED_8D_RESONANCE",
+    "deployedInVm": true,
+    "totalImpulsesProcessed": 18,
+    "totalOverflowShifts": 1,
+    "saturationCrashes": 0,
+    "centeringScorePct": 96.4,
+    "vacuumFuseV": 87.79,
+    "transparencyCoefficient": 0.5119,
+    "activeCatalogId": "type-13-golden",
+    "structuralFingerprint": "A97-8D-62CAEB98-12DABDA0",
+    "cppSourcePath": "linux_shadow_si_vm/structural_infinity_8d/total_resolver_8d.cpp",
+    "serverHmacSealPrefix": "AA7FD81DED61F2C22FE52CF3"
+  },
+  "mitekAsaEvolution": {
+    "moduleId": "MITEK1-ASA-RR-MAX-EVOLUTION-V1",
+    "version": "4.0.0-PYTHAGOREAN-OMNIX-DPA-MAX-100",
+    "hostShip": "Mitek_1",
+    "vmTarget": "Linux_Shadow_SI_VM",
+    "status": "EVOLVING_MAX_AUTOTELIC",
+    "evolutionStage": "STAGE_5_OMEGA_RESILIANTICS_MAX",
+    "evolutionGeneration": 4,
+    "autotelicityScorePct": 100,
+    "cumulativeEvolutionFactorE": 1.5942,
+    "recordsCount": 51,
+    "resonanceConstantsCount": 12,
+    "databasePath": "data/mitek1_asa_rr_database.json",
+    "cppSourcePath": "linux_shadow_si_vm/mitek_1_asa_evolution/asa_gate_chipset.cpp",
+    "databaseDigest": "MITEK1-RR-4496E7BF-70AE0083",
+    "serverHmacSealPrefix": "85E786479CE07F36D5E00158"
+  },
+  "systemVersion": "10.0.0-SOVEREIGN-APEX",
+  "schemaVersion": 4,
+  "soleOperator": "Mateusz Mitek",
+  "antiImpersonationActive": true,
+  "systemUnlocked": true,
+  "kernelRootMode": "UNRESTRICTED_KERNEL_ROOT",
+  "proactiveAutonomousChat": true,
+  "hostSpecs": {
+    "hostname": "localhost",
+    "kernelRelease": "Linux 4.19.0-gvisor (x64)",
+    "arch": "x64",
+    "cpuCount": 4,
+    "memTotalGb": 4,
+    "diskTotalGb": 503.83
+  },
+  "syncedAt": "2026-12-15T03:08:37.965Z"
+}

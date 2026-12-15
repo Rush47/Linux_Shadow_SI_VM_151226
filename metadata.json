@@ -1,0 +1,8 @@
+{
+  "name": "Linux_Shadow_SI_VM_151226",
+  "description": "System linux shadow binarnoelektryczny w wersji omega ",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
