@@ -1244,14 +1244,14 @@ describe('Nikola AI Studio Project Subagent Tools & Security Boundaries', () => 
       assert.equal(clearFallback.updatedState.chatMessages.length, 0);
 
       const ghFallback = await resolveSubagentIntentFallback(
-        'Synchronizuj obustronnie z githubem u6930438163-code/Project_linux_client automatycznie na żywo',
+        'Synchronizuj obustronnie z githubem Rush47/Linux_Shadow_SI_VM_151226 automatycznie na żywo',
         ctx
       );
       assert.equal(ghFallback.matched, true);
       assert.equal(ghFallback.ok, true);
       assert.equal(ghFallback.needsGithubSync, true);
-      assert.equal(ghFallback.updatedState.githubSync.owner, 'u6930438163-code');
-      assert.equal(ghFallback.updatedState.githubSync.repoName, 'Project_linux_client');
+      assert.equal(ghFallback.updatedState.githubSync.owner, 'Rush47');
+      assert.equal(ghFallback.updatedState.githubSync.repoName, 'Linux_Shadow_SI_VM_151226');
       assert.equal(ghFallback.updatedState.githubSync.syncMode, 'bidirectional');
       assert.equal(ghFallback.updatedState.githubSync.autoSyncOnSystemSync, true);
     } finally {
