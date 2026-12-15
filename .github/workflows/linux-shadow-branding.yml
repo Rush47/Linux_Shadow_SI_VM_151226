@@ -1,0 +1,47 @@
+name: Linux Shadow one-time filename migration
+on:
+  push:
+    branches: [linux-shadow-branding]
+    paths:
+      - '.github/workflows/linux-shadow-branding.yml'
+      - 'scripts/linux-shadow-rebrand.py'
+permissions:
+  contents: write
+concurrency:
+  group: linux-shadow-branding
+  cancel-in-progress: false
+jobs:
+  rename-and-verify:
+    if: github.repository == 'Rush47/Linux_Shadow_SI_VM_151226' && github.ref == 'refs/heads/linux-shadow-branding'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Rename project files and update references
+        run: python3 scripts/linux-shadow-rebrand.py
+      - name: Verify renamed project
+        run: |
+          bun install --frozen-lockfile
+          bun run lint
+          bun run test
+          bun run build
+          bun audit
+      - name: Publish only verified migration to its review branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'refactor: brand Linux Shadow project filenames and references'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/linux-shadow-branding
