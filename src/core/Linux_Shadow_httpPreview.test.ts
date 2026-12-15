@@ -83,6 +83,14 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     assert.equal((await get('/api/security/shield/session', { method: 'DELETE', headers: { 'X-Shadow-Session': session.token } })).status, 204);
     assert.equal((await get('/api/state', { headers: { 'X-Shadow-Session': session.token } })).status, 403);
     assert.equal((await get('/api/health')).status, 200);
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const bad = await get('/api/security/shield/session', { method: 'POST' });
+      assert.equal(bad.status, 401);
+    }
+    const limited = await get('/api/security/shield/session', { method: 'POST' });
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get('retry-after')) > 0);
+    assert.equal((await get('/api/health')).status, 200);
   } finally {
     if (child.exitCode === null && child.signalCode === null) {
       const exited = once(child, 'exit');

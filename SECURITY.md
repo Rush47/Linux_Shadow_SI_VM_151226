@@ -24,3 +24,5 @@ Zobacz [instrukcję uruchomienia](README.md) i [architekturę](docs/Linux_Shadow
 Konsola ROOT wymaga sesji, ponownego podania tokena operatora i jawnego potwierdzenia. Wykonawca jest opcjonalny, instalowany poza repozytorium i musi izolować VM od hosta aplikacji, sekretów i nieautoryzowanych sieci. Nie uruchamiaj serwera WWW jako root. Nie ma fallbacku do lokalnej powłoki. Raport nie dowodzi niezależnie skutków ani tożsamości VM.
 
 Odczyt VPN wykorzystuje wyłącznie stałe polecenie diagnostyczne przez zaufanego wykonawcę VM. Nie odczytuje prywatnych kluczy WireGuard, nie zmienia tras ani zapory i nie używa lokalnego hosta jako zastępstwa.
+
+Logowanie oraz ponowne uwierzytelnienie ROOT mają oddzielne limity: 8 błędnych prób z jednego adresu źródłowego na 60 sekund, następnie HTTP 429 z Retry-After. Budżet źródeł jest ograniczony do 1024 wpisów na limiter. Maksymalnie 128 aktywnych sesji operatora w procesie; wygasłe sesje są usuwane przy logowaniu. Limity są lokalne dla procesu i nie przetrwają restartu; klienci współdzielący adres proxy współdzielą także limit. Brak timerów i dodatkowych usług. Nie zastępuje to ochrony sieciowej.

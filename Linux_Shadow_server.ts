@@ -11,7 +11,7 @@ import {
   createInitialDoubleVpnPolicy,
   evaluateDoubleVpnGate,
 } from './src/core/Linux_Shadow_doubleVpnGuard.ts';
-import { isInternalNetworkAddress, isValidAdminCredential } from './src/core/Linux_Shadow_serverSecurity.ts';
+import { CredentialFailureLimiter, isInternalNetworkAddress, isValidAdminCredential } from './src/core/Linux_Shadow_serverSecurity.ts';
 import type { DoubleVpnPatch, VmTransmissionState } from './src/types/Linux_Shadow_transmission.ts';
 
 import { resolveOperatorToken } from './src/core/Linux_Shadow_operatorToken.ts';
@@ -39,6 +39,17 @@ type OperatorSession = {
 };
 
 const sessions = new Map<string, OperatorSession>();
+const loginFailures = new CredentialFailureLimiter();
+const rootFailures = new CredentialFailureLimiter();
+const MAX_SESSIONS = 128;
+
+function allowCredentialAttempt(req: express.Request, res: express.Response, limiter: CredentialFailureLimiter): boolean {
+  const wait = limiter.retryAfter(req.ip ?? 'unknown');
+  if (!wait) return true;
+  res.setHeader('Retry-After', String(wait));
+  res.status(429).json({ ok: false, error: 'Zbyt wiele nieudanych prób. Spróbuj ponownie później.' });
+  return false;
+}
 
 function createInitialState(): VmTransmissionState {
   return {
@@ -133,10 +144,19 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.post('/api/security/shield/session', (req, res) => {
+  if (!allowCredentialAttempt(req, res, loginFailures)) return;
   const authorization = req.header('authorization');
   const adminHeader = req.header('x-admin-token');
   if (!isValidAdminCredential(authorization, adminHeader, operatorToken)) {
+    loginFailures.record(req.ip ?? 'unknown');
     res.status(401).json({ ok: false, error: 'Nieprawidłowy token operatora.' });
+    return;
+  }
+  loginFailures.clear(req.ip ?? 'unknown');
+  const now = Date.now();
+  for (const [key, session] of sessions) if (session.expiresAtMs <= now) sessions.delete(key);
+  if (sessions.size >= MAX_SESSIONS) {
+    res.status(429).json({ ok: false, error: 'Limit aktywnych sesji. Zakończ nieużywaną sesję.' });
     return;
   }
   const sessionId = crypto.randomBytes(16).toString('hex');
@@ -181,9 +201,12 @@ app.post('/api/vm/double-vpn', async (req, res) => {
 let rootBusy = false;
 app.post('/api/vm/root/execute', async (req, res) => {
   if (!requireSession(req, res)) return;
+  if (!allowCredentialAttempt(req, res, rootFailures)) return;
   if (!isValidAdminCredential(undefined, req.header('x-root-operator'), operatorToken)) {
+    rootFailures.record(req.ip ?? 'unknown');
     res.status(401).json({ ok: false, error: 'Wymagane ponowne uwierzytelnienie operatora.' }); return;
   }
+  rootFailures.clear(req.ip ?? 'unknown');
   if (rootBusy) { res.status(409).json({ ok: false, error: 'Wykonawca zajęty.' }); return; }
   rootBusy = true;
   try {

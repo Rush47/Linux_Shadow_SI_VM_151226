@@ -56,3 +56,36 @@ function ipv4InCidr(address: string, network: string, prefix: number): boolean {
   const mask = (0xffffffff << (32 - prefix)) >>> 0;
   return (addressInt & mask) === (networkInt & mask);
 }
+
+/** Bounded, per-source failure budget; expired entries are removed on demand, no timers. */
+export class CredentialFailureLimiter {
+  private readonly failures = new Map<string, { count: number; until: number }>();
+  private static readonly MAX_SOURCES = 1024;
+  private static readonly LIMIT = 8;
+  private static readonly WINDOW_MS = 60_000;
+
+  retryAfter(source: string, now = Date.now()): number {
+    const row = this.failures.get(source);
+    if (row && row.until <= now) this.failures.delete(source);
+    else if (row && row.count >= CredentialFailureLimiter.LIMIT) return Math.max(1, Math.ceil((row.until - now) / 1000));
+    // Refuse new sources at capacity until an expired entry becomes available.
+    if (!this.failures.has(source) && this.failures.size >= CredentialFailureLimiter.MAX_SOURCES) {
+      this.prune(now);
+      if (this.failures.size >= CredentialFailureLimiter.MAX_SOURCES) return 60;
+    }
+    return 0;
+  }
+
+  record(source: string, now = Date.now()): void {
+    if (this.retryAfter(source, now)) return;
+    const row = this.failures.get(source);
+    if (row) row.count += 1;
+    else this.failures.set(source, { count: 1, until: now + CredentialFailureLimiter.WINDOW_MS });
+  }
+
+  clear(source: string): void { this.failures.delete(source); }
+
+  private prune(now: number): void {
+    for (const [source, row] of this.failures) if (row.until <= now) this.failures.delete(source);
+  }
+}
