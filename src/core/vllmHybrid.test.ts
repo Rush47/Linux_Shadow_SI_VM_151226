@@ -57,7 +57,7 @@ describe('vLLM SSH+MCP Hybrid Router (orbital_station -> Lucy_01 fallback)', () 
     assert.equal(result.state.vllmHybrid.telemetry.fallbackCount, 0);
     assert.ok(result.outputLines.some((l) => l.text.includes('orbital_station · SSH+MCP')));
     assert.ok(result.outputLines.some((l) => l.text.includes(OPTIMAL_PRIMARY_VLLM_MODEL)));
-    assert.ok(result.outputLines.some((l) => l.text.includes('6.12.14-ai-studio-local')));
+    assert.ok(result.outputLines.some((l) => l.text.includes(state.endpoint.kernelVersion)));
   });
 
   it('automatically fails over to Lucy_01 SSH+MCP vLLM when orbital_station is offline', async () => {
