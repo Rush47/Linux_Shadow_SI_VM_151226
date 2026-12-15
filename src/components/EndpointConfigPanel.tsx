@@ -119,10 +119,6 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
     );
 
   // GitHub Linux_Shadow_SI_VM_151226 bidirectional sync form state
-  const [ghRepoName, setGhRepoName] = useState(githubSync.repoName || 'Linux_Shadow_SI_VM_151226');
-  const [ghOwner, setGhOwner] = useState(githubSync.owner || '');
-  const [ghBranch, setGhBranch] = useState(githubSync.branch || 'main');
-  const [ghAutoSync, setGhAutoSync] = useState(githubSync.autoSyncOnSystemSync);
   const [ghFeedback, setGhFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   const [stationName, setStationName] = useState(state.endpoint.stationName);
@@ -199,10 +195,6 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
   ]);
 
   useEffect(() => {
-    setGhRepoName(githubSync.repoName || 'Linux_Shadow_SI_VM_151226');
-    setGhOwner(githubSync.owner || '');
-    setGhBranch(githubSync.branch || 'main');
-    setGhAutoSync(githubSync.autoSyncOnSystemSync);
   }, [githubSync.repoName, githubSync.owner, githubSync.branch, githubSync.autoSyncOnSystemSync]);
 
   useEffect(() => {
@@ -247,7 +239,7 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
     if (res.ok) {
       setGhFeedback({
         kind: 'ok',
-        text: `Zapisano konfigurację automatycznej obustronnej synchronizacji GitHub z repozytorium: Linux_Shadow_SI_VM_151226 (branch: ${ghBranch.trim() || 'main'}).`,
+        text: `Zapisano konfigurację automatycznej obustronnej synchronizacji GitHub z repozytorium: Linux_Shadow_SI_VM_151226 (branch: main).`,
       });
     } else if (res.error) {
       setGhFeedback({ kind: 'err', text: res.error });
@@ -483,7 +475,6 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
                   type="checkbox"
                   checked={true}
                   disabled
-                  onChange={(e) => setGhAutoSync(e.target.checked)}
                   className="accent-cyan-500 w-4 h-4 shrink-0"
                 />
                 <span>
