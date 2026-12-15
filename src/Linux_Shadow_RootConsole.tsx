@@ -30,7 +30,9 @@ export default function RootConsole() {
     <div className="ls-section-head"><h2><Terminal size={19} aria-hidden="true"/> Konsola ROOT</h2><span className="ls-muted">VM</span></div>
     <p className="ls-footnote">{ROOT_TARGET} · tylko zaufany wykonawca</p>
     <form className="ls-root-form" onSubmit={submit}>
+      <div className="ls-command-editor">
       <label className="ls-field">Polecenie<textarea className="ls-mono" value={command} onChange={event => { setCommand(event.target.value); setConfirmed(false); }} maxLength={4096} rows={3} disabled={busy} required spellCheck={false} autoCapitalize="none" /></label>
+      </div>
       <label className="ls-field">SVL Token Operator<input type="password" autoComplete="current-password" value={credential} onChange={event => setCredential(event.target.value)} disabled={busy} required /></label>
       <label className="ls-root-check"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} disabled={busy}/> Potwierdzam wykonanie na VM.</label>
       <button className="ls-button ls-primary" disabled={busy || !confirmed || !command.trim() || !credential.trim()}><Play size={16}/> {busy ? 'Wykonywanie…' : 'Wykonaj'}</button>
@@ -40,11 +42,11 @@ export default function RootConsole() {
       <h3>Raport · {({ executed: 'Sukces', failed: 'Błąd', rejected: 'Odrzucono', unknown: 'Niepotwierdzony' })[report.status]}</h3>
       <p>{report.message}</p><p className="ls-mono">ID: {report.id}</p>
       <p>UID: {report.effectiveUid ?? '—'} · Exit: {report.exitCode ?? '—'} · {report.durationMs} ms</p>
-      <p>{report.startedAt} → {report.finishedAt}</p>
-      <details open><summary>Etapy</summary><ol>{report.steps.map((step, index) => <li key={index}>{step}</li>)}</ol></details>
+      <p className="ls-report-time"><time dateTime={report.startedAt}>{report.startedAt}</time><span aria-hidden="true"> → </span><time dateTime={report.finishedAt}>{report.finishedAt}</time></p>
+      <details><summary>Etapy</summary><ol>{report.steps.map((step, index) => <li key={index}>{step}</li>)}</ol></details>
       <details open><summary>stdout</summary><pre>{report.stdout || '—'}</pre></details>
-      <details open><summary>stderr</summary><pre>{report.stderr || '—'}</pre></details>
-      <details open><summary>Skutki zgłoszone przez wykonawcę</summary><ul>{report.observations.map((item, index) => <li key={index}>{item}</li>)}</ul></details>
+      <details open={Boolean(report.stderr)}><summary>stderr</summary><pre>{report.stderr || '—'}</pre></details>
+      <details><summary>Skutki zgłoszone przez wykonawcę</summary><ul>{report.observations.map((item, index) => <li key={index}>{item}</li>)}</ul></details>
     </div>}
   </section>;
 }

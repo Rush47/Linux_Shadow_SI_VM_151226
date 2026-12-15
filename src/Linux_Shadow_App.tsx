@@ -153,9 +153,11 @@ export default function App() {
       <button type="button" className="ls-icon-button" title="Wyloguj" aria-label="Wyloguj" disabled={busy} onClick={logout}><LogOut size={19}/></button>
     </div></header>
     <div className="ls-content">
+      <div className="ls-policy-column">
       <PolicyPanel vpn={vpn} draft={draft} busy={busy} onEdit={(key, patch) => setDraft(current => current ? { ...current, [key]: { ...current[key], ...patch } } : current)} onSave={event => { event.preventDefault(); if (dirty) update(draft); }} onReset={() => setDraft(makeDraft(vpn))} onRestore={() => update({ restoreDoubleVpn: true })}/>
-      <RootConsole />
       <Feedback error={error} notice={notice}/>
+      </div>
+      <RootConsole />
     </div>
   </main>;
 }

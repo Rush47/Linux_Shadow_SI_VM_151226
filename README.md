@@ -4,7 +4,7 @@ Aktualna gałąź `main` zawiera panel WWW do konfiguracji **polityki Double VPN
 
 > **Zakres:** obecna wersja obejmuje Double VPN i konsolę ROOT z zewnętrznym wykonawcą. Czat AI, MCP, agenci, modele AI, RAID i wewnętrzny silnik synchronizacji GitHub nie są dostępne w aktualnym `main`. Pełną wcześniejszą wersję zachowano osobno na [linux-shadow-branding](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/tree/linux-shadow-branding). Nie scalaj tej gałęzi automatycznie z aktualnym panelem.
 
-Panel operatora: stan polityki, dwa węzły, jawny zapis zmian, ręczne odświeżenie i wylogowanie. Brak automatycznego odświeżania oraz telemetrii VPN hosta.
+Panel operatora: stan polityki, dwa węzły, jawny zapis zmian, ręczne odświeżenie i wylogowanie. Brak automatycznego odświeżania oraz telemetrii VPN hosta. Układ automatycznie dostosowuje się do szerokości podglądu: jedna kolumna na telefonie, dwie kolumny na dużym ekranie, większe kontrolki dotykowe i ograniczona wysokość wyjścia konsoli.
 
 ## Uruchomienie lokalne — Debian 13 / Linux
 
