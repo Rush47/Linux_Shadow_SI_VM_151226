@@ -39,6 +39,7 @@ jobs:
       - run: bun run test
       - run: bun run build
         if: always()
+      - run: bun run test:preview
 
   npm-lock:
     runs-on: ubuntu-latest

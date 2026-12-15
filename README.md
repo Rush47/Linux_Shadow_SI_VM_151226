@@ -36,10 +36,11 @@ bun install --frozen-lockfile
 bun run lint
 bun run test
 bun run build
+bun run test:preview
 bun audit
 ```
 
-Alternatywnie: `npm ci`, `npm run check`, `npm audit`. CI sprawdza oba lockfile na Node.js 22, 24 i 26, niezależnie od wersji używanej przez AI Studio. Uruchomienie z jawnym wczytaniem pliku środowiskowego przez Node.js:
+Alternatywnie: `npm ci`, `npm run check`, `npm audit`. CI sprawdza oba lockfile na Node.js 22, 24 i 26 oraz faktyczne pliki HTML/JS/CSS gotowego dist przez lokalny serwer HTTP. Test nie zastępuje testu przeglądarki ani rzeczywistej instancji AI Studio. Uruchomienie z jawnym wczytaniem pliku środowiskowego przez Node.js:
 
 ```bash
 NODE_ENV=production node --env-file=.env --import tsx Linux_Shadow_server.ts

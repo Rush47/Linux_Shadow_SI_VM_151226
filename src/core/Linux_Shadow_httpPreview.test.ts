@@ -9,10 +9,17 @@ import { once } from 'node:events';
 
 test('built preview serves stable HTML/assets and keeps state and credentials private', { timeout: 25000 }, async () => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-preview-'));
-  fs.mkdirSync(path.join(cwd, 'dist', 'assets'), { recursive: true });
+  const built = process.env.SHADOW_TEST_BUILT_PREVIEW === '1';
+  const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
+  if (built) {
+    assert.ok(fs.existsSync(path.join(dist, 'index.html')), 'Run npm run build before test:preview');
+    fs.cpSync(dist, path.join(cwd, 'dist'), { recursive: true });
+  } else {
+    fs.mkdirSync(path.join(cwd, 'dist', 'assets'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'dist', 'index.html'), '<!doctype html><title>Linux_Shadow</title><script type="module" src="/assets/app.js"></script>');
+    fs.writeFileSync(path.join(cwd, 'dist', 'assets', 'app.js'), 'export const ok = true;');
+  }
   fs.mkdirSync(path.join(cwd, 'data'));
-  fs.writeFileSync(path.join(cwd, 'dist', 'index.html'), '<!doctype html><title>Linux_Shadow</title>');
-  fs.writeFileSync(path.join(cwd, 'dist', 'assets', 'app.js'), 'export const ok = true;');
   fs.writeFileSync(path.join(cwd, 'data', 'Linux_Shadow_operator-token'), 'test-private-file');
   const server = fileURLToPath(new URL('../../Linux_Shadow_server.ts', import.meta.url));
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), server], {
@@ -39,10 +46,21 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     const root = await get('/');
     assert.equal(root.status, 200);
     assert.match(root.headers.get('content-security-policy') || '', /frame-ancestors https:\/\/aistudio\.google\.com/);
-    assert.match(await root.text(), /Linux_Shadow/);
-    const script = await get('/assets/app.js');
-    assert.equal(script.status, 200);
-    assert.match(script.headers.get('content-type') || '', /javascript/);
+    const html = await root.text();
+    assert.match(html, /Linux_Shadow/);
+    const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
+    const styles = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css)"/g)].map(m => m[1]);
+    assert.ok(scripts.length > 0, 'HTML must reference a JavaScript entry');
+    if (built) assert.ok(styles.length > 0, 'Production build must reference CSS');
+    for (const [urls, mime] of [[scripts, /javascript/], [styles, /text\/css/]] as const) {
+      for (const url of urls) {
+        assert.match(url, /^\/assets\/[a-zA-Z0-9._/-]+$/, 'Assets must be local built files');
+        const asset = await get(url);
+        assert.equal(asset.status, 200, url);
+        assert.match(asset.headers.get('content-type') || '', mime);
+        assert.ok((await asset.arrayBuffer()).byteLength > 0, url + ' must not be empty');
+      }
+    }
     assert.equal((await get('/assets/missing.js')).status, 404);
     assert.equal((await get('/data/Linux_Shadow_operator-token')).status, 404);
     assert.equal((await get('/api/state')).status, 403);
