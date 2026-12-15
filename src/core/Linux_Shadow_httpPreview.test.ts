@@ -17,7 +17,7 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
   const server = fileURLToPath(new URL('../../Linux_Shadow_server.ts', import.meta.url));
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), server], {
     cwd, env: { ...process.env, HOST: '127.0.0.1', PORT: '0',
-      SVL_TOKEN_OPERATOR: 'integration-test-only',
+      SVL_TOKEN_OPERATOR: 'integration-test-only', SHADOW_ROOT_EXECUTOR: '',
       SHADOW_PREVIEW_ORIGINS: 'https://aistudio.google.com', SHADOW_INTERNAL_CIDRS: '127.0.0.1/32' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -51,6 +51,11 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     assert.equal(login.status, 200);
     const session = await login.json();
     assert.equal((await get('/api/state', { headers: { 'X-Shadow-Session': session.token } })).status, 200);
+    assert.equal((await get('/api/vm/root/execute', { method: 'POST' })).status, 403);
+    const rootHeaders = { 'X-Shadow-Session': session.token, 'Content-Type': 'application/json' };
+    assert.equal((await get('/api/vm/root/execute', { method: 'POST', headers: rootHeaders, body: JSON.stringify({ command: 'id', confirmed: true }) })).status, 401);
+    const rootResult = await get('/api/vm/root/execute', { method: 'POST', headers: { ...rootHeaders, 'X-Root-Operator': 'integration-test-only' }, body: JSON.stringify({ command: 'id', confirmed: true }) });
+    assert.equal((await rootResult.json()).report.status, 'rejected');
     assert.equal((await get('/api/security/shield/session', { method: 'DELETE', headers: { 'X-Shadow-Session': session.token } })).status, 204);
     assert.equal((await get('/api/state', { headers: { 'X-Shadow-Session': session.token } })).status, 403);
     assert.equal((await get('/api/health')).status, 200);

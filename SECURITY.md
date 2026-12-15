@@ -4,7 +4,7 @@ Zgłaszaj podejrzane podatności prywatnie właścicielowi repozytorium. Nie umi
 
 ## Aktualny zakres
 
-Main zawiera panel polityki Double VPN. Nie zawiera aktywnego terminala root, MCP, czatu AI ani własnej automatycznej synchronizacji GitHub. Panel nie jest rzeczywistą zaporą, klientem VPN ani dowodem szyfrowania połączenia.
+Main zawiera panel polityki Double VPN. Nie zawiera MCP, czatu AI ani własnej automatycznej synchronizacji GitHub. Panel nie jest rzeczywistą zaporą, klientem VPN ani dowodem szyfrowania połączenia.
 
 ## Wymagania operacyjne i znane ograniczenia
 
@@ -20,3 +20,5 @@ Main zawiera panel polityki Double VPN. Nie zawiera aktywnego terminala root, MC
 GitHub Actions: Bun Audit, OSV-Scanner, CodeQL, Gitleaks oraz testy i build. Dependabot przygotowuje aktualizacje; przeglądaj diff i wyniki CI przed scaleniem. Wyniki nie stanowią gwarancji braku wszystkich CVE ani bezpieczeństwa uruchomionego hosta.
 
 Zobacz [instrukcję uruchomienia](README.md) i [architekturę](docs/Linux_Shadow_Architecture.md).
+
+Konsola ROOT wymaga sesji, ponownego podania tokena operatora i jawnego potwierdzenia. Wykonawca jest opcjonalny, instalowany poza repozytorium i musi izolować VM od hosta aplikacji, sekretów i nieautoryzowanych sieci. Nie uruchamiaj serwera WWW jako root. Nie ma fallbacku do lokalnej powłoki. Raport nie dowodzi niezależnie skutków ani tożsamości VM.

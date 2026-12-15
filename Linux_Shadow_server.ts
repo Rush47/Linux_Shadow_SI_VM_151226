@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
+import { buildRootReport, configuredRunner } from './src/core/Linux_Shadow_rootExecutor.ts';
 import { previewFrameAncestors } from './src/core/Linux_Shadow_previewPolicy.ts';
 import {
   applyDoubleVpnPatch,
@@ -188,10 +189,27 @@ app.post('/api/vm/double-vpn', (req, res) => {
   res.json({ ok: true, blocked: updated.blocked, message: updated.logMessage, state: vmState });
 });
 
+let rootBusy = false;
+app.post('/api/vm/root/execute', async (req, res) => {
+  if (!requireSession(req, res)) return;
+  if (!isValidAdminCredential(undefined, req.header('x-root-operator'), operatorToken)) {
+    res.status(401).json({ ok: false, error: 'Wymagane ponowne uwierzytelnienie operatora.' }); return;
+  }
+  if (rootBusy) { res.status(409).json({ ok: false, error: 'Wykonawca zajęty.' }); return; }
+  rootBusy = true;
+  try {
+    const secrets = [operatorToken, ...Array.from(sessions.keys()), ...Object.entries(process.env)
+      .filter(([name, value]) => value && value.length >= 8 && /TOKEN|SECRET|PASSWORD|KEY|CREDENTIAL|AUTH/i.test(name))
+      .map(([, value]) => value!)];
+    const report = await buildRootReport(req.body?.command, req.body?.confirmed === true, configuredRunner(), secrets);
+    res.json({ ok: report.status === 'executed', report });
+  } finally { rootBusy = false; }
+});
+
 app.use(['/api', '/v1'], (req, res) => {
   res.status(410).json({
     ok: false,
-    error: 'Endpoint wyłączony: dostępna jest tylko funkcja Double VPN.',
+    error: 'Endpoint wyłączony.',
   });
 });
 

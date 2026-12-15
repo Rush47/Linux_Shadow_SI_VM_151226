@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import RootConsole from './Linux_Shadow_RootConsole';
 import { ArrowDown, ArrowRight, Eye, EyeOff, Lock, LogOut, RefreshCw, RotateCcw, Save, Server, Shield, ShieldAlert } from 'lucide-react';
 import { ensureOperatorShieldSession, endOperatorShieldSession, setOperatorShieldSession, shieldFetch } from './core/Linux_Shadow_clientShieldSession';
 import type { DoubleVpnPatch, DoubleVpnPolicyState, VmTransmissionState, VpnProtocol } from './types/Linux_Shadow_transmission';
@@ -153,6 +154,7 @@ export default function App() {
     </div></header>
     <div className="ls-content">
       <PolicyPanel vpn={vpn} draft={draft} busy={busy} onEdit={(key, patch) => setDraft(current => current ? { ...current, [key]: { ...current[key], ...patch } } : current)} onSave={event => { event.preventDefault(); if (dirty) update(draft); }} onReset={() => setDraft(makeDraft(vpn))} onRestore={() => update({ restoreDoubleVpn: true })}/>
+      <RootConsole />
       <Feedback error={error} notice={notice}/>
     </div>
   </main>;

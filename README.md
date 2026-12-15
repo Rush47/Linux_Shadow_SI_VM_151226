@@ -2,7 +2,7 @@
 
 Aktualna gałąź `main` zawiera panel WWW do konfiguracji i odczytu **polityki Double VPN**. To aplikacja React + TypeScript z backendem Node.js/Express i Vite; nie jest to obraz ISO, pełny system Linux, rzeczywisty klient WireGuard ani maszyna wirtualna.
 
-> **Zakres:** obecna wersja została wcześniej ograniczona do Double VPN. Czat AI, terminal root, MCP, agenci, modele AI, RAID i wewnętrzny silnik synchronizacji GitHub nie są dostępne w aktualnym `main`. Pełną wcześniejszą wersję zachowano osobno na [linux-shadow-branding](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/tree/linux-shadow-branding). Nie scalaj tej gałęzi automatycznie z aktualnym panelem.
+> **Zakres:** obecna wersja została wcześniej ograniczona do Double VPN. Czat AI, MCP, agenci, modele AI, RAID i wewnętrzny silnik synchronizacji GitHub nie są dostępne w aktualnym `main`. Pełną wcześniejszą wersję zachowano osobno na [linux-shadow-branding](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/tree/linux-shadow-branding). Nie scalaj tej gałęzi automatycznie z aktualnym panelem.
 
 Panel operatora: stan polityki, dwa węzły, jawny zapis zmian, ręczne odświeżenie i wylogowanie. Brak automatycznego odświeżania oraz telemetrii VPN hosta.
 
@@ -74,3 +74,7 @@ Oficjalna nazwa produktu: **Linux_Shadow**. Własne pliki: prefiks `Linux_Shadow
 Domyślnie serwer nasłuchuje na loopback. Brak `SVL_TOKEN_OPERATOR` i legacy `SHADOW_ADMIN_TOKEN` powoduje automatyczne utworzenie prywatnego tokena w `data/Linux_Shadow_operator-token` (0600), a nie pominięcie uwierzytelniania. Nie wystawiaj panelu publicznie. Stan `connected`, `tunnelActive`, opóźnienia i `lastVerifiedAt` opisują stan polityki w aplikacji, a nie zweryfikowane parametry rzeczywistego połączenia. `Kill Switch` nie jest zaporą sieciową systemu operacyjnego.
 
 Kod i wyniki GitHub Actions nie potwierdzają działania na konkretnym hoście ani w AI Studio.
+
+## Konsola ROOT
+
+[Konfiguracja wykonawcy VM i raportów](docs/Linux_Shadow_ROOT.md). Konsola jest domyślnie nieaktywna wykonawczo; brak konfiguracji nie powoduje uruchamiania na hoście aplikacji.

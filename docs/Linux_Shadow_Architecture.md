@@ -27,6 +27,7 @@ Przepływ: przeglądarka → kontrola adresu źródłowego → API Express → s
 | DELETE /api/security/shield/session | unieważnia bieżącą sesję operatora |
 | GET /api/state | odczyt stanu, wymaga sesji |
 | POST /api/vm/double-vpn | aktualizacja polityki, wymaga sesji |
+| POST /api/vm/root/execute | konsola VM, ponowne uwierzytelnienie i potwierdzenie |
 | pozostałe /api i /v1 | HTTP 410, wyłączone |
 
 Sesja przekazywana jest w `X-Shadow-Session` (lub Bearer token sesji). Błędne poświadczenie przy logowaniu: 401. Brak uprawnień lub dozwolonego adresu: 403. Nieprawidłowa aktualizacja: 400. Sesje pozostają w pamięci procesu, wygasają po godzinie i nie przetrwają restartu. Uwierzytelnianie jest obowiązkowe. SVL_TOKEN_OPERATOR (lub legacy SHADOW_ADMIN_TOKEN) ma pierwszeństwo; przy braku sekretów serwer automatycznie generuje trwały prywatny token. Token nie jest zwracany przez endpointy przed logowaniem.
@@ -42,4 +43,4 @@ Dozwolony stan polityki wymaga trybu double-vpn, dwóch hopów oznaczonych conne
 
 ## Weryfikacja i wersje
 
-CI: lint, testy, build, Bun Audit, OSV, Gitleaks i CodeQL. Uruchomienie na docelowym hoście wymaga osobnego testu. Obecny main nie realizuje wcześniejszych modułów AI/MCP/root ani automatycznego pull/push GitHub; starszy pełny projekt zachowano na gałęzi `linux-shadow-branding`. Wbudowany mechanizm GitHub w AI Studio jest usługą zewnętrzną, a nie częścią tego backendu.
+CI: lint, testy, build, Bun Audit, OSV, Gitleaks i CodeQL. Uruchomienie na docelowym hoście wymaga osobnego testu. Obecny main nie realizuje wcześniejszych modułów AI/MCP ani automatycznego pull/push GitHub; starszy pełny projekt zachowano na gałęzi `linux-shadow-branding`. Wbudowany mechanizm GitHub w AI Studio jest usługą zewnętrzną, a nie częścią tego backendu.
