@@ -25,7 +25,7 @@ Nie potrzeba klucza Gemini, OpenAI ani GitHub PAT do działania aktualnego panel
 
 ## 3. Uruchomienie i weryfikacja
 
-AI Studio może automatycznie instalować zależności i uruchamiać podgląd. Jeżeli środowisko udostępnia polecenia uruchomieniowe, użyj istniejącego manifestu pakietu:
+AI Studio może automatycznie instalować zależności i uruchamiać podgląd. Jeżeli platforma pozwala wybrać Node.js, użyj wspieranej linii LTS zgodnej z Vite 8 (22.12+, 24 lub 26). CI sprawdza te linie osobno; nie wymuszaj zmiany wersji dostarczanej przez platformę bez weryfikacji podglądu. Jeżeli środowisko udostępnia polecenia uruchomieniowe, użyj istniejącego manifestu pakietu:
 
 ```bash
 bun install --frozen-lockfile

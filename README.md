@@ -8,7 +8,7 @@ Panel operatora: stan polityki, dwa węzły, jawny zapis zmian, ręczne odświe�
 
 ## Uruchomienie lokalne — Debian 13 / Linux
 
-Wymagania: Git, Node.js 22.12+ (zalecana wspierana wersja LTS zgodna z Vite 8), npm lub Bun. Nie uruchamiaj aplikacji jako root. Potrzebny jest dostęp do rejestru pakietów podczas instalacji.
+Wymagania: Git, Node.js 22.12+ (preferowane linie LTS 22, 24 lub 26; zgodność każdej sprawdza CI), npm lub Bun. Nie uruchamiaj aplikacji jako root. Potrzebny jest dostęp do rejestru pakietów podczas instalacji.
 
 ```bash
 git clone --branch main https://github.com/Rush47/Linux_Shadow_SI_VM_151226.git Linux_Shadow
@@ -39,7 +39,7 @@ bun run build
 bun audit
 ```
 
-Alternatywnie: `npm ci`, `npm run check`, `npm audit`. Uruchomienie z jawnym wczytaniem pliku środowiskowego przez Node.js:
+Alternatywnie: `npm ci`, `npm run check`, `npm audit`. CI sprawdza oba lockfile na Node.js 22, 24 i 26, niezależnie od wersji używanej przez AI Studio. Uruchomienie z jawnym wczytaniem pliku środowiskowego przez Node.js:
 
 ```bash
 NODE_ENV=production node --env-file=.env --import tsx Linux_Shadow_server.ts

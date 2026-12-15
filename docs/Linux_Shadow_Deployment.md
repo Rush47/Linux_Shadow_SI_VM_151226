@@ -2,7 +2,7 @@
 
 ## Wymagania
 
-Git, Node.js 22.12+ oraz npm; alternatywnie Bun do instalacji i testów. Użyj zwykłego użytkownika systemowego. Nie instaluj i nie uruchamiaj niezweryfikowanego kodu jako root. Aplikacja nie wymaga Docker, uprawnień do /dev/net/tun ani osobnego serwera bazy danych.
+Git, Node.js 22.12+ oraz npm (preferowane linie LTS 22, 24 lub 26; macierz CI sprawdza wszystkie trzy); alternatywnie Bun do instalacji i testów. Użyj zwykłego użytkownika systemowego. Nie instaluj i nie uruchamiaj niezweryfikowanego kodu jako root. Aplikacja nie wymaga Docker, uprawnień do /dev/net/tun ani osobnego serwera bazy danych.
 
 ```bash
 git clone --branch main https://github.com/Rush47/Linux_Shadow_SI_VM_151226.git Linux_Shadow
