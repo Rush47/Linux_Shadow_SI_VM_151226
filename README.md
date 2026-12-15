@@ -49,7 +49,7 @@ Otwórz http://127.0.0.1:3000 i podaj token administratora. W drugim terminalu:
 curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-Oczekiwany JSON: `{"ok":true,"service":"double-vpn","enabled":true}`. Jest to kontrola działania aplikacji, nie tunelu VPN. Samo `npm run dev` lub `npm start` nie zapewnia wczytania `.env`; przed użyciem tych skryptów przekaż zmienne środowiskowe procesowi.
+Oczekiwany JSON: `{"ok":true,"service":"double-vpn","enabled":true}`. Jest to kontrola działania aplikacji, nie tunelu VPN. `npm run dev` i `npm start` budują frontend raz przed uruchomieniem serwera i wczytują .env, jeśli istnieje. `npm run preview` uruchamia istniejący dist bez przebudowy. Nie ma Vite HMR ani automatycznego przeładowywania.
 
 ## Google AI Studio
 

@@ -21,11 +21,14 @@ export async function ensureOperatorShieldSession(
   label = 'Mateusz Mitek',
   adminToken?: string
 ): Promise<ShieldSessionState | null> {
+  if (adminToken?.trim()) activeSession = null;
   if (getOperatorShieldSession()) return getOperatorShieldSession();
   if (!adminToken?.trim()) return null;
   if (inflightSessionPromise) return inflightSessionPromise;
   inflightSessionPromise = fetch('/api/security/shield/session', {
     method: 'POST',
+    signal: AbortSignal.timeout(12000),
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json', ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}) },
     body: JSON.stringify({ label }),
   }).then(async (res) => {
@@ -49,5 +52,7 @@ export async function shieldFetch(input: RequestInfo | URL, init?: RequestInit):
   const session = await ensureOperatorShieldSession();
   const headers = new Headers(init?.headers);
   if (session) headers.set('X-Shadow-Session', session.token);
-  return fetch(input, { ...init, headers });
+  const response = await fetch(input, { ...init, headers, cache: 'no-store', signal: init?.signal ?? AbortSignal.timeout(12000) });
+  if (response.status === 401 || response.status === 403) activeSession = null;
+  return response;
 }

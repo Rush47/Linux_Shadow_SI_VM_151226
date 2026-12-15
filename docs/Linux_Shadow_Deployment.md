@@ -21,7 +21,7 @@ bun audit
 NODE_ENV=production node --env-file=.env --import tsx Linux_Shadow_server.ts
 ```
 
-`bun run check` wywołuje lint, testy i kompilację przez skrypty npm z package.json. Jeżeli używasz npm, zamiennie wykonaj `npm ci`, `npm run check`, `npm audit`. Przeglądarka: http://127.0.0.1:3000. Polecenie Ctrl+C zatrzymuje proces na pierwszym planie. W trybie deweloperskim można uruchomić tę samą komendę Node bez NODE_ENV=production; kod preferuje dist, jeśli istnieje i ENABLE_HMR nie jest true. Konfiguracja Vite wyłącza HMR i WebSocket.
+`bun run check` wywołuje lint, testy i kompilację przez skrypty npm z package.json. Jeżeli używasz npm, zamiennie wykonaj `npm ci`, `npm run check`, `npm audit`. Przeglądarka: http://127.0.0.1:3000. Polecenie Ctrl+C zatrzymuje proces na pierwszym planie. Serwer zawsze używa gotowego dist. npm start i npm run dev budują raz, npm run preview używa gotowego dist; HMR, WebSocket i obserwowanie plików nie są uruchamiane.
 
 ## Zmienne środowiskowe
 
@@ -31,10 +31,9 @@ NODE_ENV=production node --env-file=.env --import tsx Linux_Shadow_server.ts
 | PORT | 3000 | port HTTP |
 | SVL_TOKEN_OPERATOR | automatyczny | prywatny token operatora; legacy SHADOW_ADMIN_TOKEN jest obsługiwany |
 | SHADOW_INTERNAL_CIDRS | prywatne zakresy IPv4 | ustaw wąską listę zaufanych źródeł; loopback zawsze dozwolony |
-| NODE_ENV | zależne od środowiska | production preferuje dist |
-| ENABLE_HMR | brak | wpływa na wybór dist; sam HMR pozostaje wyłączony |
+| SHADOW_PREVIEW_ORIGINS | pusty | opcjonalne dokładne zaufane origin HTTPS dla iframe |
 
-Nie ma obsługi pliku .env automatycznie przez sam skrypt start; używaj flagi Node --env-file lub bezpiecznego przekazywania środowiska przez platformę.
+Skrypty start/dev/preview wczytują .env przez Node --env-file-if-exists. Zmienne środowiskowe platformy mają pierwszeństwo.
 
 ## Dane i aktualizacje
 

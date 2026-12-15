@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
+import { previewFrameAncestors } from './src/core/Linux_Shadow_previewPolicy.ts';
 import {
   applyDoubleVpnPatch,
   createInitialDoubleVpnPolicy,
@@ -19,6 +19,11 @@ const HOST = process.env.HOST?.trim() || '127.0.0.1';
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const STATE_FILE = path.join(DATA_DIR, 'vm-transmission-state.json');
 // Resolve once, before listening. Never log the credential or allow unauthenticated fallback.
+const frameAncestors = previewFrameAncestors(process.env.SHADOW_PREVIEW_ORIGINS);
+const distDir = path.resolve(process.cwd(), 'dist');
+if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+  throw new Error('Linux_Shadow: missing dist/index.html. Run npm run build or npm start.');
+}
 const operatorToken = resolveOperatorToken(process.env, DATA_DIR);
 
 const app = express();
@@ -119,7 +124,7 @@ app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy', `default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors ${frameAncestors}`);
   next();
 });
 
@@ -183,26 +188,22 @@ app.use(['/api', '/v1'], (req, res) => {
   });
 });
 
-const distDir = path.resolve(process.cwd(), 'dist');
-const preferBuiltDist =
-  (process.env.NODE_ENV === 'production' || process.env.ENABLE_HMR !== 'true') &&
-  fs.existsSync(distDir);
-
-if (preferBuiltDist) {
-  app.use(express.static(distDir, { index: false }));
-  app.get('*', (_req, res) => res.sendFile(path.join(distDir, 'index.html')));
-} else {
-  const vite = await createViteServer({
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    appType: 'spa',
-  });
-  app.use(vite.middlewares);
-}
+// Serve a single built frontend. No Vite middleware, filesystem watcher or HMR.
+app.get('/', (_req, res) => res.sendFile(path.join(distDir, 'index.html')));
+app.use(express.static(distDir, { index: false, redirect: false, dotfiles: 'deny' }));
+// A missing JS/CSS chunk must never receive HTML with a 200 response.
+app.use((_req, res) => res.status(404).type('text').send('Linux_Shadow: resource not found.'));
+app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) { next(err); return; }
+  res.status(500).json({ ok: false, error: 'Błąd serwera Linux_Shadow. Sprawdź konfigurację i logi procesu.' });
+});
 
 const httpServer = http.createServer(app);
 httpServer.listen(PORT, HOST, () => {
+  const address = httpServer.address();
+  const activePort = typeof address === 'object' && address ? address.port : PORT;
   const gate = evaluateDoubleVpnGate(vmState.doubleVpn);
   console.log(
-    `[Linux_Shadow] Listening on http://${HOST}:${PORT}; Double VPN=${gate.allowed ? 'active' : 'blocked'}; other connections disabled`
+    `[Linux_Shadow] Listening on http://${HOST}:${activePort}; Double VPN=${gate.allowed ? 'active' : 'blocked'}; other connections disabled`
   );
 });

@@ -31,8 +31,12 @@ export default function App() {
 
   const loadState = useCallback(async () => {
     const response = await shieldFetch('/api/state');
+    if (response.status === 401 || response.status === 403) {
+      setAuthenticated(false); setState(null);
+      throw new Error('Sesja wygasła lub dostęp został odrzucony. Zaloguj się ponownie.');
+    }
     const data = (await response.json()) as ApiResult;
-    if (!response.ok || !data.ok || !data.state) {
+    if (!response.ok || !data.ok || !data.state?.doubleVpn?.hop1 || !data.state.doubleVpn.hop2) {
       throw new Error(data.error ?? 'Nie udało się odczytać stanu Double VPN.');
     }
     setState(data.state);
@@ -89,8 +93,12 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
       });
+      if (response.status === 401 || response.status === 403) {
+        setAuthenticated(false); setState(null);
+        throw new Error('Sesja wygasła lub dostęp został odrzucony. Zaloguj się ponownie.');
+      }
       const data = (await response.json()) as ApiResult;
-      if (!response.ok || !data.ok || !data.state) {
+      if (!response.ok || !data.ok || !data.state?.doubleVpn?.hop1 || !data.state.doubleVpn.hop2) {
         throw new Error(data.error ?? 'Nie udało się zmienić ustawień Double VPN.');
       }
       setState(data.state);

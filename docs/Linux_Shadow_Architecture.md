@@ -4,7 +4,7 @@
 
 | Plik | Odpowiedzialność |
 |---|---|
-| `Linux_Shadow_server.ts` | Express, sesje operatora, filtrowanie sieci, API, serwowanie Vite/dist |
+| `Linux_Shadow_server.ts` | Express, sesje operatora, filtrowanie sieci, API, serwowanie wyłącznie gotowego dist |
 | `server.ts` | zgodnościowy punkt wejścia importujący właściwy serwer |
 | `src/Linux_Shadow_main.tsx` | uruchomienie React |
 | `src/Linux_Shadow_App.tsx` | logowanie, formularze dwóch hopów, podgląd polityki |

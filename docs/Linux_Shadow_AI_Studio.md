@@ -33,7 +33,7 @@ bun run lint
 bun run test
 bun run build
 bun audit
-NODE_ENV=production npm start
+npm start
 ```
 
 Jeśli Bun nie jest dostępny, zastosuj `npm ci` oraz `npm run check`. Sekrety i port muszą być przekazane do procesu serwera przez środowisko. Wbudowany skrypt `start` uruchamia `Linux_Shadow_server.ts`. W trybie produkcyjnym z istniejącym `dist/` Express serwuje zbudowaną aplikację, bez zależności od serwera HMR.
@@ -59,9 +59,11 @@ Nie nadpisuj GitHub starszymi snapshotami. Przed synchronizacją pokaż diff.
 
 ## 4. Podgląd — istotne ograniczenia
 
-Aktualny serwer wysyła `Content-Security-Policy: ... frame-ancestors 'none'` oraz sprawdza adres sieciowy żądania. Vite zezwala tylko na lokalne nazwy hostów. W związku z tym panel osadzony w iframe AI Studio lub zewnętrzne żądanie proxy może zostać zablokowane (403 lub komunikat przeglądarki o CSP/host). **Nie ma potwierdzenia, że aktualna konfiguracja jest zgodna z podglądem AI Studio bez dodatkowej, kontrolowanej integracji.** Jeśli platforma udostępnia zaufany podgląd w osobnej karcie, sprawdź go bez zmiany polityk. Jeśli brak zgodnego prywatnego sposobu dostępu, uruchom aplikację lokalnie według README.
+Serwer używa gotowego dist i nie uruchamia middleware Vite, watchera ani HMR. `npm start` i `npm run dev` budują raz przed startem; `npm run preview` uruchamia istniejący build. Brak pliku JS/CSS daje 404, a nie HTML. Frontend pokazuje komunikat awaryjny zamiast automatycznie odświeżać stronę.
 
-Nie dodawaj szerokiego `trust proxy`, nie ufaj samemu nagłówkowi X-Forwarded-For, nie usuwaj `frame-ancestors 'none'`, nie publikuj portu na otwarty Internet i nie dezaktywuj uwierzytelniania. Wdrożenie przez Cloud Run wymaga osobnego projektu architektury dostępu prywatnego, konfiguracji platformy, HTTPS i weryfikacji bezpieczeństwa. Sam eksport/publikacja nie oznacza bezpiecznego uruchomienia.
+W prywatnym, zaufanym środowisku AI Studio ustaw zmienną `SHADOW_PREVIEW_ORIGINS=https://aistudio.google.com` (jeśli rzeczywiste ramki nadrzędne mają inne adresy, dodaj wyłącznie dokładne, zweryfikowane origin HTTPS, oddzielone przecinkiem). Domyślnie osadzanie pozostaje zablokowane. Weryfikuj logi i konsolę przeglądarki. Jeśli proxy wymaga nasłuchu na wszystkich interfejsach kontenera, ustaw HOST=0.0.0.0 wyłącznie w prywatnym środowisku. Nie zmieniaj przydzielonego PORT. Nie dodawaj szerokich CIDR, trust proxy ani wildcard do CSP. Uwierzytelnianie pozostaje obowiązkowe.
+
+Jeśli problem pozostaje, sprawdź osobną kartę podglądu i /api/health, kod HTTP plików JS/CSS, błędy iframe i logi platformy. Nie uruchamiaj automatycznych pętli restartu. Bez dostępu do rzeczywistej instancji nie można potwierdzić zgodności proxy AI Studio.
 
 ## 5. Synchronizacja GitHub
 
