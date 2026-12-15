@@ -1,30 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  applyDoubleVpnPatch,
-  createInitialDoubleVpnPolicy,
-  evaluateDoubleVpnGate,
-} from './Linux_Shadow_doubleVpnGuard.ts';
-
-test('Double VPN policy accepts two different connected hops', () => {
+import { applyDoubleVpnPatch, createInitialDoubleVpnPolicy, evaluateDoubleVpnGate } from './Linux_Shadow_doubleVpnGuard.ts';
+test('no synthetic VPN telemetry and policy cannot claim actual tunnel', () => {
   const policy = createInitialDoubleVpnPolicy();
-  assert.deepEqual(evaluateDoubleVpnGate(policy), { allowed: true, reason: null });
-});
-
-test('Double VPN patch rejects direct mode and identical endpoints', () => {
-  const state = {
-    schemaVersion: 1,
-    syncRevision: 1,
-    lastSyncedAt: '2026-12-15T17:18:43.122Z',
-    doubleVpn: createInitialDoubleVpnPolicy(),
-  };
-  const direct = applyDoubleVpnPatch(state, { requestedMode: 'direct' });
-  assert.equal(direct.ok, true);
-  if (direct.ok) assert.equal(direct.blocked, true);
-
-  const identical = applyDoubleVpnPatch(state, {
-    hop2: { endpoint: state.doubleVpn.hop1.endpoint },
-  });
-  assert.equal(identical.ok, true);
-  if (identical.ok) assert.equal(identical.blocked, true);
+  assert.equal(policy.hop1.endpoint, '');
+  assert.equal(policy.hop1.latencyMs, null);
+  assert.equal(policy.hop2.connected, false);
+  assert.equal(policy.tunnelActive, false);
+  assert.equal(policy.lastVerifiedAt, null);
+  assert.equal(evaluateDoubleVpnGate(policy).allowed, false);
+  const state = {schemaVersion: 1, syncRevision: 1, lastSyncedAt: '', doubleVpn: policy};
+  const valid = applyDoubleVpnPatch(state, {hop1:{endpoint:'entry.example:51820'},hop2:{endpoint:'exit.example:51820'}});
+  assert.equal(valid.ok, true);
+  if (!valid.ok) return;
+  assert.equal(valid.state.doubleVpn.tunnelActive, false);
+  assert.equal(evaluateDoubleVpnGate(valid.state.doubleVpn).allowed, true);
+  const restored = applyDoubleVpnPatch(valid.state, {restoreDoubleVpn:true});
+  if (restored.ok) assert.equal(restored.state.doubleVpn.hop1.connected, false);
+  assert.equal(applyDoubleVpnPatch(valid.state,{hop1:{connected:true}}).ok,false);
+  const direct = applyDoubleVpnPatch(valid.state,{requestedMode:'direct'});
+  if (direct.ok) assert.equal(direct.blocked,true);
+  const same = applyDoubleVpnPatch(valid.state,{hop2:{endpoint:'entry.example:51820'}});
+  if (same.ok) assert.equal(same.blocked,true);
 });

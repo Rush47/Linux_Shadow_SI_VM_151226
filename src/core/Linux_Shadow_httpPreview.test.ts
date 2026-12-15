@@ -17,7 +17,7 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
   const server = fileURLToPath(new URL('../../Linux_Shadow_server.ts', import.meta.url));
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), server], {
     cwd, env: { ...process.env, HOST: '127.0.0.1', PORT: '0',
-      SVL_TOKEN_OPERATOR: 'integration-test-only', SHADOW_ROOT_EXECUTOR: '',
+      SVL_TOKEN_OPERATOR: 'integration-test-only', SHADOW_ROOT_EXECUTOR: '', SHADOW_MITEK_VPN_HOP1: '', SHADOW_MITEK_VPN_HOP2: '',
       SHADOW_PREVIEW_ORIGINS: 'https://aistudio.google.com', SHADOW_INTERNAL_CIDRS: '127.0.0.1/32' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -50,7 +50,11 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     const login = await get('/api/security/shield/session', { method: 'POST', headers: { Authorization: 'Bearer integration-test-only' } });
     assert.equal(login.status, 200);
     const session = await login.json();
-    assert.equal((await get('/api/state', { headers: { 'X-Shadow-Session': session.token } })).status, 200);
+    const stateResponse = await get('/api/state', { headers: { 'X-Shadow-Session': session.token } });
+    assert.equal(stateResponse.status, 200);
+    const stateData = await stateResponse.json();
+    assert.equal(stateData.state.doubleVpn.tunnelActive, false);
+    assert.equal(stateData.state.vpnTelemetry.status, 'unconfigured');
     assert.equal((await get('/api/vm/root/execute', { method: 'POST' })).status, 403);
     const rootHeaders = { 'X-Shadow-Session': session.token, 'Content-Type': 'application/json' };
     assert.equal((await get('/api/vm/root/execute', { method: 'POST', headers: rootHeaders, body: JSON.stringify({ command: 'id', confirmed: true }) })).status, 401);

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import RootConsole from './Linux_Shadow_RootConsole';
 import { ArrowDown, ArrowRight, Eye, EyeOff, Lock, LogOut, RefreshCw, RotateCcw, Save, Server, Shield, ShieldAlert } from 'lucide-react';
 import { ensureOperatorShieldSession, endOperatorShieldSession, setOperatorShieldSession, shieldFetch } from './core/Linux_Shadow_clientShieldSession';
-import type { DoubleVpnPatch, DoubleVpnPolicyState, VmTransmissionState, VpnProtocol } from './types/Linux_Shadow_transmission';
+import type { DoubleVpnPatch, DoubleVpnPolicyState, VmTransmissionState, VpnProtocol, VpnHostTelemetry } from './types/Linux_Shadow_transmission';
 
 type HopKey = 'hop1' | 'hop2';
 type Draft = Record<HopKey, { endpoint: string; protocol: VpnProtocol }>;
@@ -27,8 +27,9 @@ function Feedback({ error, notice }: { error: string; notice?: string }) {
   </>;
 }
 
-export function PolicyPanel({ vpn, draft, busy, onEdit, onSave, onReset, onRestore }: {
+export function PolicyPanel({ vpn, telemetry, draft, busy, onEdit, onSave, onReset, onRestore }: {
   vpn: DoubleVpnPolicyState;
+  telemetry?: VpnHostTelemetry;
   draft: Draft;
   busy: boolean;
   onEdit: (key: HopKey, patch: Partial<Draft[HopKey]>) => void;
@@ -37,28 +38,29 @@ export function PolicyPanel({ vpn, draft, busy, onEdit, onSave, onReset, onResto
   onRestore: () => void;
 }) {
   const dirty = HOPS.some(key => draft[key].endpoint !== vpn[key].endpoint || draft[key].protocol !== vpn[key].protocol);
-  const StatusIcon = vpn.tunnelActive ? Shield : ShieldAlert;
+  const StatusIcon = ShieldAlert;
   return <>
     <section className="ls-status-panel" aria-label="Stan polityki">
       <div className="ls-status-main">
-        <span className={'ls-status-symbol ' + (vpn.tunnelActive ? 'ls-ok' : 'ls-danger')}><StatusIcon size={28} strokeWidth={1.7} aria-hidden="true" /></span>
-        <div><p className="ls-kicker">POLITYKA DOUBLE VPN</p><h1>{vpn.tunnelActive ? 'Zgodna' : 'Blokada'}</h1></div>
-        <span className={'ls-pill ' + (vpn.killSwitchEngaged ? 'ls-danger' : 'ls-neutral')}>Kill switch: {vpn.killSwitchEngaged ? 'ON' : 'OFF'}</span>
+        <span className={'ls-status-symbol ' + ('ls-danger')}><StatusIcon size={28} strokeWidth={1.7} aria-hidden="true" /></span>
+        <div><p className="ls-kicker">POLITYKA DOUBLE VPN</p><h1>Niezweryfikowana</h1></div>
+        <span className={'ls-pill ' + ('ls-neutral')}>Kill switch: niezweryfikowany</span>
       </div>
       {vpn.blockReason && <p className="ls-feedback ls-error" role="alert">{vpn.blockReason}</p>}
-      <div className="ls-host-note"><span className="ls-dot ls-dot-amber" aria-hidden="true" />VPN hosta: niezweryfikowany</div>
+      <div className="ls-host-note"><span className="ls-dot ls-dot-amber" aria-hidden="true" />VPN hosta: niezweryfikowany · {telemetry?.status === 'measured' ? 'odczyt interfejsów' : telemetry?.status === 'unavailable' ? 'brak odpowiedzi VM' : 'brak konfiguracji VM'}</div>
     </section>
     <form className="ls-config" onSubmit={onSave}>
       <div className="ls-section-head"><h2>Węzły</h2><span className="ls-muted">Konfiguracja</span></div>
       <div className="ls-hop-grid">
         {HOPS.map((key, index) => {
-          const hop = vpn[key];
+          const measurement = telemetry?.[key];
           return <fieldset className="ls-hop" key={key} disabled={busy}>
             <legend className="ls-sr-only">Hop {index + 1}</legend>
             <div className="ls-hop-head"><span className="ls-node-icon"><Server size={20} aria-hidden="true" /></span><div><p className="ls-kicker">HOP 0{index + 1}</p><h3>{index === 0 ? 'Wejście' : 'Wyjście'}</h3></div></div>
             <label className="ls-field"><span>Endpoint</span><input className="ls-mono" autoCapitalize="none" spellCheck={false} required maxLength={260} value={draft[key].endpoint} onChange={event => onEdit(key, { endpoint: event.target.value })} /></label>
             <label className="ls-field"><span>Protokół</span><select value={draft[key].protocol} onChange={event => onEdit(key, { protocol: event.target.value as VpnProtocol })}><option>WireGuard</option><option>OpenVPN-DCO</option></select></label>
-            <span className="ls-saved-state"><span className={'ls-dot ' + (hop.connected ? 'ls-dot-neutral' : 'ls-dot-red')} aria-hidden="true" />Zapis: {hop.connected ? 'połączony' : 'rozłączony'}</span>
+            <span className="ls-saved-state"><span className={'ls-dot ' + (measurement?.recentHandshake ? 'ls-dot-neutral' : 'ls-dot-amber')} aria-hidden="true" />{measurement ? (measurement.recentHandshake ? 'Handshake WireGuard potwierdzony' : 'Brak świeżego handshake') : 'Brak pomiaru'}</span>
+          {measurement && <p className="ls-footnote">{measurement.interfaceName} · {measurement.endpoint} · {measurement.lastHandshakeAt ?? 'brak handshake'}</p>}
           </fieldset>;
         })}
         <span className="ls-route-arrow" aria-hidden="true"><ArrowRight className="ls-arrow-horizontal" size={18}/><ArrowDown className="ls-arrow-vertical" size={18}/></span>
@@ -114,14 +116,14 @@ export default function App() {
     void run(async () => {
       const session = await ensureOperatorShieldSession('Operator', adminToken);
       if (!session) throw new Error('Nieprawidłowy token lub brak dostępu.');
-      acceptState(await readState(await shieldFetch('/api/state')));
+      acceptState(await readState(await shieldFetch('/api/state', { signal: AbortSignal.timeout(35000) })));
       setAdminToken(''); setShowToken(false);
     });
   };
 
   const update = (patch: DoubleVpnPatch) => void run(async () => {
     const next = await readState(await shieldFetch('/api/vm/double-vpn', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch), signal: AbortSignal.timeout(35000),
     }));
     acceptState(next);
     setNotice('Zapisano politykę.');
@@ -154,7 +156,7 @@ export default function App() {
     </div></header>
     <div className="ls-content">
       <div className="ls-policy-column">
-      <PolicyPanel vpn={vpn} draft={draft} busy={busy} onEdit={(key, patch) => setDraft(current => current ? { ...current, [key]: { ...current[key], ...patch } } : current)} onSave={event => { event.preventDefault(); if (dirty) update(draft); }} onReset={() => setDraft(makeDraft(vpn))} onRestore={() => update({ restoreDoubleVpn: true })}/>
+      <PolicyPanel vpn={vpn} telemetry={state.vpnTelemetry} draft={draft} busy={busy} onEdit={(key, patch) => setDraft(current => current ? { ...current, [key]: { ...current[key], ...patch } } : current)} onSave={event => { event.preventDefault(); if (dirty) update(draft); }} onReset={() => setDraft(makeDraft(vpn))} onRestore={() => update({ restoreDoubleVpn: true })}/>
       <Feedback error={error} notice={notice}/>
       </div>
       <RootConsole />

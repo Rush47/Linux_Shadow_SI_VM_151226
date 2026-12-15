@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
+import { readMitekVpnTelemetry, stripUnverifiedVpnState } from './src/core/Linux_Shadow_vpnTelemetry.ts';
 import { buildRootReport, configuredRunner } from './src/core/Linux_Shadow_rootExecutor.ts';
 import { previewFrameAncestors } from './src/core/Linux_Shadow_previewPolicy.ts';
 import {
@@ -53,14 +54,12 @@ function loadState(): VmTransmissionState {
   try {
     const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as Partial<VmTransmissionState>;
     if (parsed.doubleVpn) {
-      return {
-        ...createInitialState(),
-        ...parsed,
-        doubleVpn: {
-          ...createInitialDoubleVpnPolicy(),
-          ...parsed.doubleVpn,
-        },
-      } as VmTransmissionState;
+      const base = createInitialState();
+      return { ...base, doubleVpn: stripUnverifiedVpnState({
+        ...base.doubleVpn, ...parsed.doubleVpn,
+        hop1: { ...base.doubleVpn.hop1, ...parsed.doubleVpn.hop1 },
+        hop2: { ...base.doubleVpn.hop2, ...parsed.doubleVpn.hop2 },
+      }) } as VmTransmissionState;
     }
   } catch {
     // Recreate only the minimal state below if persisted data is malformed.
@@ -160,12 +159,13 @@ app.delete('/api/security/shield/session', (req, res) => {
   res.status(204).end();
 });
 
-app.get('/api/state', (req, res) => {
+app.get('/api/state', async (req, res) => {
   if (!requireSession(req, res)) return;
-  res.json({ ok: true, state: vmState });
+  const vpnTelemetry = await readMitekVpnTelemetry();
+  res.json({ ok: true, state: { ...vmState, vpnTelemetry } });
 });
 
-app.post('/api/vm/double-vpn', (req, res) => {
+app.post('/api/vm/double-vpn', async (req, res) => {
   if (!requireSession(req, res)) return;
   const patch = (req.body && typeof req.body === 'object' ? req.body : {}) as DoubleVpnPatch;
   const updated = applyDoubleVpnPatch(vmState, patch.restoreDoubleVpn ? { restoreDoubleVpn: true } : patch);
@@ -175,7 +175,7 @@ app.post('/api/vm/double-vpn', (req, res) => {
   }
   vmState = updated.state;
   persistState();
-  res.json({ ok: true, blocked: updated.blocked, message: updated.logMessage, state: vmState });
+  res.json({ ok: true, blocked: updated.blocked, message: updated.logMessage, state: { ...vmState, vpnTelemetry: await readMitekVpnTelemetry() } });
 });
 
 let rootBusy = false;
@@ -218,6 +218,6 @@ httpServer.listen(PORT, HOST, () => {
   const activePort = typeof address === 'object' && address ? address.port : PORT;
   const gate = evaluateDoubleVpnGate(vmState.doubleVpn);
   console.log(
-    `[Linux_Shadow] Listening on http://${HOST}:${activePort}; Double VPN=${gate.allowed ? 'active' : 'blocked'}; other connections disabled`
+    `[Linux_Shadow] Listening on http://${HOST}:${activePort}; policy=${gate.allowed ? 'valid' : 'invalid'}; VPN host unverified`
   );
 });

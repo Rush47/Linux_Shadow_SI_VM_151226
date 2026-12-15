@@ -41,7 +41,7 @@ Przykład treści aktualizacji (wyłącznie ilustracja formatu, bez sekretów):
 
 ## Semantyka Double VPN
 
-Dozwolony stan polityki wymaga trybu double-vpn, dwóch hopów oznaczonych connected i różnych endpointów. Dostępne protokoły w formularzu: WireGuard i OpenVPN-DCO. Endpointy są zapisanymi wartościami, nie wykrytymi połączeniami. Domyślne hosty i opóźnienia są przykładami inicjalizacyjnymi. Przycisk przywracania polityki ustawia connected na true, ale nie nawiązuje fizycznego tunelu. Znacznik lastVerifiedAt odnosi się do oceny reguł, nie do pomiaru sieci.
+Polityka waliduje konfigurację dwóch różnych endpointów; nie zestawia tuneli. Rzeczywiste obserwacje WireGuard pochodzą z odczytu na Mitek_1 przez zaufanego wykonawcę. Nie ma fikcyjnych opóźnień ani weryfikacji łańcucha/firewalla na podstawie samych handshake. Zobacz [Mitek_1](Linux_Shadow_Mitek1.md).
 
 ## Weryfikacja i wersje
 

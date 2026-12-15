@@ -8,7 +8,7 @@ export interface DoubleVpnHopConfig {
   endpoint: string;
   cipher: string;
   connected: boolean;
-  latencyMs: number;
+  latencyMs: number | null;
 }
 
 export interface DoubleVpnPolicyState {
@@ -20,7 +20,7 @@ export interface DoubleVpnPolicyState {
   killSwitchEngaged: boolean;
   blockReason: string | null;
   blockedAttemptsCount: number;
-  lastVerifiedAt: string;
+  lastVerifiedAt: string | null;
 }
 
 export interface DoubleVpnPatch {
@@ -35,4 +35,22 @@ export interface VmTransmissionState {
   syncRevision: number;
   lastSyncedAt: string;
   doubleVpn: DoubleVpnPolicyState;
+  vpnTelemetry?: VpnHostTelemetry;
+}
+
+export interface VpnHopMeasurement {
+  interfaceName: string;
+  up: boolean;
+  endpoint: string;
+  lastHandshakeAt: string | null;
+  recentHandshake: boolean;
+}
+export interface VpnHostTelemetry {
+  target: string;
+  status: 'unconfigured' | 'unavailable' | 'measured';
+  measuredAt: string | null;
+  hop1: VpnHopMeasurement | null;
+  hop2: VpnHopMeasurement | null;
+  chainVerified: false;
+  firewallVerified: false;
 }

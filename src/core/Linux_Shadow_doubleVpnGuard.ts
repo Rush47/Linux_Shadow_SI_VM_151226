@@ -11,34 +11,34 @@ const VALID_MODES = new Set<VpnConnectionMode>(['double-vpn', 'single-vpn', 'dir
 const VALID_PROTOCOLS = new Set<VpnProtocol>(['WireGuard', 'OpenVPN-DCO']);
 
 export function createInitialDoubleVpnPolicy(
-  nowIso = new Date().toISOString()
+  _nowIso = new Date().toISOString()
 ): DoubleVpnPolicyState {
   return {
     enforceDoubleVpnOnly: true,
     requestedMode: 'double-vpn',
     hop1: {
       id: 'hop1',
-      name: 'Hop 1 · CH-Zurich Entry',
+      name: 'Wejście',
       protocol: 'WireGuard',
-      endpoint: 'ch-zrh-01.vpn.internal:51820',
+      endpoint: '',
       cipher: 'ChaCha20-Poly1305',
-      connected: true,
-      latencyMs: 14,
+      connected: false,
+      latencyMs: null,
     },
     hop2: {
       id: 'hop2',
-      name: 'Hop 2 · IS-Reykjavik Exit',
+      name: 'Wyjście',
       protocol: 'WireGuard',
-      endpoint: 'is-rek-04.vpn.internal:51820',
+      endpoint: '',
       cipher: 'ChaCha20-Poly1305',
-      connected: true,
-      latencyMs: 21,
+      connected: false,
+      latencyMs: null,
     },
-    tunnelActive: true,
+    tunnelActive: false,
     killSwitchEngaged: false,
-    blockReason: null,
+    blockReason: 'Brak potwierdzenia rzeczywistego łańcucha VPN.',
     blockedAttemptsCount: 0,
-    lastVerifiedAt: nowIso,
+    lastVerifiedAt: null,
   };
 }
 
@@ -57,16 +57,8 @@ export function evaluateDoubleVpnGate(policy: DoubleVpnPolicyState): {
     };
   }
 
-  if (!policy.hop1.connected || !policy.hop2.connected) {
-    const missing = !policy.hop1.connected && !policy.hop2.connected
-      ? 'oba węzły (Hop 1 i Hop 2)'
-      : !policy.hop1.connected
-        ? 'węzeł wejściowy (Hop 1)'
-        : 'węzeł wyjściowy (Hop 2)';
-    return {
-      allowed: false,
-      reason: `Kill Switch aktywny: rozłączono ${missing}. Transmisja wymaga obu aktywnych tuneli Double VPN.`,
-    };
+  if (!policy.hop1.endpoint || !policy.hop2.endpoint) {
+    return { allowed: false, reason: 'Skonfiguruj oba endpointy.' };
   }
 
   if (
@@ -95,23 +87,23 @@ export function applyDoubleVpnPatch(
       ...cur,
       enforceDoubleVpnOnly: true,
       requestedMode: 'double-vpn',
-      hop1: { ...cur.hop1, connected: true },
-      hop2: { ...cur.hop2, connected: true },
-      tunnelActive: true,
+      hop1: { ...cur.hop1, connected: false },
+      hop2: { ...cur.hop2, connected: false },
+      tunnelActive: false,
       killSwitchEngaged: false,
-      blockReason: null,
-      lastVerifiedAt: nowIso,
+      blockReason: 'Brak potwierdzenia rzeczywistego łańcucha VPN.',
+      lastVerifiedAt: null,
     };
     const gate = evaluateDoubleVpnGate(restored);
     const finalPolicy: DoubleVpnPolicyState = {
       ...restored,
-      tunnelActive: gate.allowed,
-      killSwitchEngaged: !gate.allowed,
-      blockReason: gate.reason,
+      tunnelActive: false,
+      killSwitchEngaged: false,
+      blockReason: gate.reason ?? 'Brak potwierdzenia rzeczywistego łańcucha VPN.',
     };
     const msg = gate.allowed
-      ? `Przywrócono pełny tunel Double VPN (${finalPolicy.hop1.endpoint} -> ${finalPolicy.hop2.endpoint}).`
-      : gate.reason ?? 'Nie udało się przywrócić tunelu Double VPN.';
+      ? 'Przywrócono ustawienia polityki; nie zestawiono tunelu.'
+      : gate.reason ?? 'Nie udało się przywrócić polityki Double VPN.';
     return {
       ok: true,
       blocked: !gate.allowed,
@@ -141,7 +133,7 @@ export function applyDoubleVpnPatch(
     const hopPatch = patch[key];
     if (!hopPatch) continue;
     if (hopPatch.name !== undefined) {
-      const name = hopPatch.name.trim();
+      const name = typeof hopPatch.name === 'string' ? hopPatch.name.trim() : '';
       if (!name || name.length > 64) {
         return { ok: false, error: `Nazwa ${key.toUpperCase()} musi mieć 1–64 znaki.` };
       }
@@ -156,8 +148,8 @@ export function applyDoubleVpnPatch(
         hopPatch.protocol === 'WireGuard' ? 'ChaCha20-Poly1305' : 'AES-256-GCM';
     }
     if (hopPatch.endpoint !== undefined) {
-      const ep = hopPatch.endpoint.trim();
-      if (!ENDPOINT_REGEX.test(ep)) {
+      const ep = typeof hopPatch.endpoint === 'string' ? hopPatch.endpoint.trim() : '';
+      if (!ENDPOINT_REGEX.test(ep) || Number(ep.split(':').at(-1)) < 1 || Number(ep.split(':').at(-1)) > 65535) {
         return {
           ok: false,
           error: `Endpoint ${key.toUpperCase()} musi mieć format host:port (np. ch-zrh-01.vpn.internal:51820).`,
@@ -166,7 +158,7 @@ export function applyDoubleVpnPatch(
       target.endpoint = ep;
     }
     if (hopPatch.connected !== undefined) {
-      target.connected = Boolean(hopPatch.connected);
+      return { ok: false, error: 'Stan połączenia jest odczytywany z VM, nie ustawiany przez API.' };
     }
   }
 
@@ -176,7 +168,7 @@ export function applyDoubleVpnPatch(
     requestedMode: nextMode,
     hop1: nextHop1,
     hop2: nextHop2,
-    lastVerifiedAt: nowIso,
+    lastVerifiedAt: null,
   };
 
   const gate = evaluateDoubleVpnGate(candidate);
@@ -185,14 +177,14 @@ export function applyDoubleVpnPatch(
   const finalPolicy: DoubleVpnPolicyState = {
     ...candidate,
     tunnelActive: gate.allowed,
-    killSwitchEngaged: blocked,
+    killSwitchEngaged: false,
     blockReason: gate.reason,
     blockedAttemptsCount: cur.blockedAttemptsCount + (blocked ? 1 : 0),
   };
 
   const logMessage = blocked
     ? gate.reason ?? 'Zablokowano połączenie niezgodne z regułą Double VPN Only.'
-    : `Zweryfikowano tunel Double VPN: ${nextHop1.protocol} (${nextHop1.endpoint}) -> ${nextHop2.protocol} (${nextHop2.endpoint}).`;
+    : 'Zapisano politykę Double VPN; stan tunelu pozostaje niezweryfikowany.';
 
   return {
     ok: true,

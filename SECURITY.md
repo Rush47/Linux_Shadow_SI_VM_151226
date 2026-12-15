@@ -22,3 +22,5 @@ GitHub Actions: Bun Audit, OSV-Scanner, CodeQL, Gitleaks oraz testy i build. Dep
 Zobacz [instrukcję uruchomienia](README.md) i [architekturę](docs/Linux_Shadow_Architecture.md).
 
 Konsola ROOT wymaga sesji, ponownego podania tokena operatora i jawnego potwierdzenia. Wykonawca jest opcjonalny, instalowany poza repozytorium i musi izolować VM od hosta aplikacji, sekretów i nieautoryzowanych sieci. Nie uruchamiaj serwera WWW jako root. Nie ma fallbacku do lokalnej powłoki. Raport nie dowodzi niezależnie skutków ani tożsamości VM.
+
+Odczyt VPN wykorzystuje wyłącznie stałe polecenie diagnostyczne przez zaufanego wykonawcę VM. Nie odczytuje prywatnych kluczy WireGuard, nie zmienia tras ani zapory i nie używa lokalnego hosta jako zastępstwa.
