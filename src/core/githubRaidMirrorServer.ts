@@ -285,19 +285,14 @@ export function readServerGithubToken(airGapActive = false): {
   branchEnv: string;
 } {
   const rawToken =
-    process.env.GITHUB_TOKEN?.trim() ||
-    process.env.GH_TOKEN?.trim() ||
-    process.env.GITHUB_PAT?.trim() ||
-    '';
+    process.env.GITHUB_TOKEN?.trim() || '';
   const configured = Boolean(rawToken);
   return {
     token: !airGapActive && configured ? rawToken : null,
     configured,
-    ownerEnv: process.env.GITHUB_OWNER?.trim()
-      ? normalizeGithubOwner(process.env.GITHUB_OWNER.trim())
-      : DEFAULT_GITHUB_OWNER,
+    ownerEnv: DEFAULT_GITHUB_OWNER,
     repoEnv: DEFAULT_GITHUB_REPO_NAME,
-    branchEnv: process.env.GITHUB_BRANCH?.trim() || DEFAULT_GITHUB_BRANCH,
+    branchEnv: DEFAULT_GITHUB_BRANCH,
   };
 }
 
@@ -679,7 +674,7 @@ export function verifyRaid1MirrorIntegrityOnDisk(
 
 export function ensureLocalGitRepository(
   workspaceRoot = process.cwd(),
-  commitMessage = 'Sync: Linux_Shadow_SI_VM + Mitek_1 RAID-1 Mirror -> repo Project_linux_client'
+  commitMessage = 'Sync: Linux_Shadow_SI_VM + Mitek_1 RAID-1 Mirror -> repo Linux_Shadow_SI_VM_151226'
 ): {
   ok: boolean;
   gitDir: string;
@@ -818,7 +813,7 @@ export function ensureLocalGitRepository(
 
 export async function ensureLocalGitRepositoryAsync(
   workspaceRoot = process.cwd(),
-  commitMessage = 'Sync: Linux_Shadow_SI_VM + Mitek_1 RAID-1 Mirror -> repo Project_linux_client'
+  commitMessage = 'Sync: Linux_Shadow_SI_VM + Mitek_1 RAID-1 Mirror -> repo Linux_Shadow_SI_VM_151226'
 ): Promise<{
   ok: boolean;
   gitDir: string;
@@ -977,15 +972,15 @@ async function pullRemoteTreeWithConflictMerge(params: {
     `${repoUrl}/git/trees/${encodeURIComponent(remoteHeadSha)}?recursive=1`,
     { method: 'GET', headers }
   );
-  if (!treeRes.ok) {
-    return { pulledFiles, pulledPaths, conflictFiles, conflictPaths, remoteBlobShaByPath };
-  }
+  if (!treeRes.ok) throw new Error(`Nie można odczytać zdalnego drzewa Git (HTTP ${treeRes.status}); push wstrzymany.`);
   const treeData = (await treeRes.json()) as {
-    tree?: Array<{ path?: string; type?: string; sha?: string; size?: number }>;
+    truncated?: boolean;
+    tree?: Array<{ path?: string; type?: string; sha?: string; size?: number; mode?: string }>;
   };
   const snapshot = collectTrackedWorkspaceFiles(workspaceRoot);
   const localByPath = new Map(snapshot.files.map((f) => [f.relativePath, f]));
-  const treeItems = Array.isArray(treeData.tree) ? treeData.tree : [];
+  if (treeData.truncated || !Array.isArray(treeData.tree)) throw new Error('Niepełne drzewo Git; synchronizacja wstrzymana.');
+  const treeItems = treeData.tree;
 
   for (const item of treeItems) {
     if (item.type !== 'blob' || !item.path || !item.sha || (item as { mode?: string }).mode === '120000') continue;
@@ -994,9 +989,6 @@ async function pullRemoteTreeWithConflictMerge(params: {
     const safe = resolveSafeProjectPath(workspaceRoot, item.path);
     if (!safe.ok) continue;
     if (
-      safe.relativePath === 'package.json' ||
-      safe.relativePath === 'package-lock.json' ||
-      safe.relativePath === 'bun.lock' ||
       PURGED_LEGACY_SYNC_PATHS.has(safe.relativePath) ||
       isForbiddenSyncPath(safe.relativePath) ||
       safe.relativePath.startsWith(`${DEFAULT_MIRROR_DIRECTORY}/`) ||
@@ -1052,25 +1044,31 @@ async function pullRemoteTreeWithConflictMerge(params: {
         }
       }
     } else if (existingLocal && !prevBlobs) {
-      // Initial bind: keep local primary file intact
-      continue;
+      // Initial migration: save local divergence before pulling canonical remote content.
+      // Never replace a reviewed main revision with a stale checkout.
+      const backupRel = buildConflictCopyRelativePath(safe.relativePath, remoteHeadSha);
+      const backupSafe = resolveSafeProjectPath(workspaceRoot, backupRel);
+      if (!backupSafe.ok) throw new Error('Nie można bezpiecznie zachować kopii lokalnej: ' + safe.relativePath);
+      if (!fs.existsSync(backupSafe.fullPath)) fs.writeFileSync(backupSafe.fullPath, existingLocal.content, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+      conflictFiles += 1;
+      conflictPaths.push(backupRel);
     }
 
     const blobRes = await fetchFn(
       `${repoUrl}/git/blobs/${encodeURIComponent(item.sha)}`,
       { method: 'GET', headers }
     );
-    if (!blobRes.ok) continue;
+    if (!blobRes.ok) throw new Error('Nie udało się pobrać zdalnego pliku: ' + safe.relativePath);
     const blobData = (await blobRes.json()) as { content?: string; encoding?: string };
-    if (typeof blobData.content !== 'string') continue;
+    if (typeof blobData.content !== 'string') throw new Error('Nieprawidłowa odpowiedź GitHub dla ' + safe.relativePath);
 
     const decodedBuf =
       blobData.encoding === 'base64'
         ? Buffer.from(blobData.content.replace(/\n/g, ''), 'base64')
         : Buffer.from(blobData.content, 'utf8');
-    if (decodedBuf.length > 900 * 1024 || computeGitBlobSha1Buffer(decodedBuf) !== item.sha) continue;
+    if (decodedBuf.length > 900 * 1024 || computeGitBlobSha1Buffer(decodedBuf) !== item.sha) throw new Error('Błąd integralności pobranego pliku: ' + safe.relativePath);
     const decoded = decodedBuf.toString('utf8');
-    if (containsLikelySyncSecret(decoded)) continue;
+    if (containsLikelySyncSecret(decoded)) throw new Error('Potencjalny sekret w zdalnym pliku; synchronizacja wstrzymana: ' + safe.relativePath);
 
     const remoteSha256 = crypto.createHash('sha256').update(decodedBuf).digest('hex');
 
@@ -1261,7 +1259,7 @@ export async function syncGithubProjectLinuxClientBidirectional(
     const nowIso = options.nowIso ?? new Date().toISOString();
     const fetchFn = options.fetchImpl ?? fetch;
     const envInfo = readServerGithubToken(Boolean(state.localLockdown?.active));
-    const token =
+    const token = state.localLockdown?.active ? null :
       options.tokenOverride !== undefined ? options.tokenOverride : envInfo.token;
     const tokenConfigured = Boolean(token && token.trim().length > 0);
 
@@ -1269,10 +1267,10 @@ export async function syncGithubProjectLinuxClientBidirectional(
       state.githubSync ??
       createInitialGithubSyncState(nowIso, tokenConfigured, envInfo.ownerEnv);
 
-    // Lock exclusively to bidirectional sync with u6930438163-code/Project_linux_client@main
+    // Lock exclusively to bidirectional sync with Rush47/Linux_Shadow_SI_VM_151226@main
     const direction: GithubSyncDirection = 'bidirectional';
     const repoName = DEFAULT_GITHUB_REPO_NAME;
-    const branch = currentGh.branch || envInfo.branchEnv || DEFAULT_GITHUB_BRANCH;
+    const branch = DEFAULT_GITHUB_BRANCH;
     const commitMsg =
       options.commitMessage?.trim() ||
       `[Linux_Shadow_SI_VM · RAID-1 + UE 5.6] Synchronizacja obustronna z repozytorium ${repoName} (rewizja #${state.syncRevision})`;
@@ -1285,7 +1283,7 @@ export async function syncGithubProjectLinuxClientBidirectional(
       lastSyncedManifestBefore.canonicalStateSha256 !== snapshotInitial.canonicalStateSha256;
 
     const localGit = await ensureLocalGitRepositoryAsync(workspaceRoot, commitMsg);
-    const ownerBase = normalizeGithubOwner(envInfo.ownerEnv || currentGh.owner);
+    const ownerBase = DEFAULT_GITHUB_OWNER;
 
     if (!tokenConfigured || !token) {
       const raidSynced = localChangedSinceSync
@@ -1363,7 +1361,7 @@ export async function syncGithubProjectLinuxClientBidirectional(
       'Content-Type': 'application/json',
     };
 
-    let owner = ownerBase;
+    const owner = ownerBase;
     let authenticatedUser: string | null = null;
 
     try {
@@ -1378,43 +1376,19 @@ export async function syncGithubProjectLinuxClientBidirectional(
       const userData = (await userRes.json()) as { login?: string };
       if (userData?.login && typeof userData.login === 'string') {
         authenticatedUser = userData.login;
-        owner = envInfo.ownerEnv
-          ? normalizeGithubOwner(envInfo.ownerEnv)
-          : normalizeGithubOwner(userData.login);
+
       }
 
       const repoUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}`;
-      let defaultBranch = branch;
-      const repoCheckRes = await fetchFn(repoUrl, { method: 'GET', headers });
-      if (repoCheckRes.status === 404) {
-        const createRes = await fetchFn('https://api.github.com/user/repos', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            name: repoName,
-            description:
-              'Linux_Shadow_SI_VM · Project_linux_client (Autonomous Bidirectional Sync + RAID-1 Mitek_1 Mirror)',
-            private: true,
-            auto_init: true,
-          }),
-        });
-        if (!createRes.ok && createRes.status !== 422) {
-          const createErr = await createRes.text();
-          throw new Error(
-            `Nie udało się utworzyć repozytorium ${owner}/${repoName} (HTTP ${createRes.status}): ${createErr.slice(0, 160)}`
-          );
-        }
-      } else if (repoCheckRes.ok) {
-        const repoMeta = (await repoCheckRes.json()) as { default_branch?: string };
-        if (repoMeta?.default_branch && typeof repoMeta.default_branch === 'string') {
-          defaultBranch = repoMeta.default_branch;
-        }
-      } else {
-        const errText = await repoCheckRes.text();
-        throw new Error(
-          `GitHub API /repos/${owner}/${repoName} HTTP ${repoCheckRes.status}: ${errText.slice(0, 180)}`
-        );
+      const repoCheckRes = await fetchFn(repoUrl, { method: 'GET', headers, redirect: 'error' });
+      if (!repoCheckRes.ok) {
+        throw new Error(`Brak dostępu do wyłącznego repozytorium ${owner}/${repoName} (HTTP ${repoCheckRes.status}). Nie utworzono ani nie zmieniono innego repozytorium.`);
       }
+      const repoMeta = (await repoCheckRes.json()) as { full_name?: string; permissions?: { push?: boolean } };
+      if (repoMeta.full_name && repoMeta.full_name.toLowerCase() !== `${owner}/${repoName}`.toLowerCase()) {
+        throw new Error('GitHub zwrócił inne repozytorium niż skonfigurowane.');
+      }
+      if (repoMeta.permissions?.push === false) throw new Error('Token nie ma uprawnień zapisu do repozytorium.');
 
       let pulledFiles = 0;
       let pushedFiles = 0;
@@ -1424,7 +1398,7 @@ export async function syncGithubProjectLinuxClientBidirectional(
       const conflictPaths: string[] = [];
       let remoteHeadSha: string | null = null;
       let confirmedRemoteSha: string | null = null;
-      let targetBranch = branch;
+      const targetBranch = branch;
 
       const fetchRemoteHeadSha = async (branchName: string): Promise<string | null> => {
         const r = await fetchFn(
@@ -1437,35 +1411,8 @@ export async function syncGithubProjectLinuxClientBidirectional(
       };
 
       remoteHeadSha = await fetchRemoteHeadSha(targetBranch);
-      if (!remoteHeadSha && defaultBranch && defaultBranch !== targetBranch) {
-        const defSha = await fetchRemoteHeadSha(defaultBranch);
-        if (defSha) {
-          remoteHeadSha = defSha;
-          targetBranch = defaultBranch;
-        }
-      }
-
       if (!remoteHeadSha) {
-        const readmePath = path.join(path.resolve(workspaceRoot), 'README.md');
-        const readmeContent = fs.existsSync(readmePath)
-          ? fs.readFileSync(readmePath, 'utf8')
-          : `# ${repoName}\n\nAutonomous bidirectional sync managed by Linux_Shadow_SI_VM.\n`;
-        const seedRes = await fetchFn(`${repoUrl}/contents/README.md`, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({
-            message: `[${repoName}] Inicjalizacja gałęzi ${targetBranch} dla synchronizacji obustronnej`,
-            content: Buffer.from(readmeContent, 'utf8').toString('base64'),
-            branch: targetBranch,
-          }),
-        });
-        if (seedRes.ok) {
-          const seedJson = (await seedRes.json()) as { commit?: { sha?: string } };
-          remoteHeadSha = seedJson?.commit?.sha ?? null;
-        }
-        if (!remoteHeadSha) {
-          remoteHeadSha = await fetchRemoteHeadSha(targetBranch);
-        }
+        throw new Error('Nie można odczytać istniejącej gałęzi main. Nie utworzono zastępczej gałęzi.');
       }
 
       const prevBlobs =
@@ -1823,13 +1770,13 @@ export async function checkAutomaticGithubSyncNeeded(
   if (!gh?.enabled || !gh.autoSyncOnSystemSync) {
     return { needed: false, reason: 'auto_sync_disabled' };
   }
-  if (gh.repoName !== DEFAULT_GITHUB_REPO_NAME || gh.syncMode !== 'bidirectional') {
-    return { needed: true, reason: 'migrate_to_project_linux_client' };
+  if (gh.repoName !== DEFAULT_GITHUB_REPO_NAME || gh.owner !== DEFAULT_GITHUB_OWNER || gh.branch !== DEFAULT_GITHUB_BRANCH || gh.syncMode !== 'bidirectional') {
+    return { needed: true, reason: 'migrate_to_linux_shadow_si_vm' };
   }
 
   const lastManifest = readLastSyncedBlobsManifest(workspaceRoot);
   if (!lastManifest || lastManifest.repoName !== DEFAULT_GITHUB_REPO_NAME || !lastManifest.remoteHeadSha) {
-    return { needed: true, reason: 'initial_project_linux_client_bind' };
+    return { needed: true, reason: 'initial_linux_shadow_si_vm_bind' };
   }
 
   const currentSnapshot = collectTrackedWorkspaceFiles(workspaceRoot);
@@ -1846,8 +1793,8 @@ export async function checkAutomaticGithubSyncNeeded(
     return { needed: true, reason: 'local_workspace_changed' };
   }
 
-  const owner = normalizeGithubOwner(envInfo.ownerEnv || gh.authenticatedUser || gh.owner);
-  const branch = gh.branch || DEFAULT_GITHUB_BRANCH;
+  const owner = DEFAULT_GITHUB_OWNER;
+  const branch = DEFAULT_GITHUB_BRANCH;
   try {
     const refRes = await fetchFn(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(DEFAULT_GITHUB_REPO_NAME)}/git/ref/heads/${encodeURIComponent(branch)}`,
