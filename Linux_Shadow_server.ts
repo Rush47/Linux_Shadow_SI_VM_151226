@@ -11,10 +11,11 @@ import {
   createInitialDoubleVpnPolicy,
   evaluateDoubleVpnGate,
 } from './src/core/Linux_Shadow_doubleVpnGuard.ts';
-import { CredentialFailureLimiter, isInternalNetworkAddress, isValidAdminCredential } from './src/core/Linux_Shadow_serverSecurity.ts';
+import { CredentialFailureLimiter, isInternalNetworkAddress, isValidAdminCredential, resolveRootCredential, securityAudit } from './src/core/Linux_Shadow_serverSecurity.ts';
 import type { DoubleVpnPatch, VmTransmissionState } from './src/types/Linux_Shadow_transmission.ts';
 
 import { resolveOperatorToken } from './src/core/Linux_Shadow_operatorToken.ts';
+import { readPrivateState, writePrivateState, ensurePrivateDataDir } from './src/core/Linux_Shadow_privateState.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST?.trim() || '127.0.0.1';
@@ -26,11 +27,14 @@ const distDir = path.resolve(process.cwd(), 'dist');
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   throw new Error('Linux_Shadow: missing dist/index.html. Run npm run build or npm start.');
 }
+ensurePrivateDataDir(DATA_DIR);
 const operatorToken = resolveOperatorToken(process.env, DATA_DIR);
+const rootCredential = resolveRootCredential(operatorToken);
+if (!rootCredential) securityAudit('root_credential_unconfigured');
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '32kb' }));
+app.set('trust proxy', false);
 
 type OperatorSession = {
   sessionId: string;
@@ -61,9 +65,10 @@ function createInitialState(): VmTransmissionState {
 }
 
 function loadState(): VmTransmissionState {
-  if (!fs.existsSync(STATE_FILE)) return createInitialState();
+  const stored = readPrivateState(STATE_FILE);
+  if (stored === null) return createInitialState();
   try {
-    const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as Partial<VmTransmissionState>;
+    const parsed = JSON.parse(stored) as Partial<VmTransmissionState>;
     if (parsed.doubleVpn) {
       const base = createInitialState();
       return { ...base, doubleVpn: stripUnverifiedVpnState({
@@ -73,16 +78,16 @@ function loadState(): VmTransmissionState {
       }) } as VmTransmissionState;
     }
   } catch {
-    // Recreate only the minimal state below if persisted data is malformed.
+    securityAudit('state_invalid');
+    // Safe empty policy; unsafe files are rejected before this parse.
   }
   return createInitialState();
 }
 
 let vmState = loadState();
 
-function persistState(): void {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(STATE_FILE, JSON.stringify(vmState, null, 2));
+function persistState(next: VmTransmissionState): void {
+  writePrivateState(STATE_FILE, next);
 }
 
 function internalCidrs(): readonly string[] {
@@ -135,9 +140,14 @@ app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', `default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors ${frameAncestors}`);
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  if (frameAncestors === "'none'") res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Content-Security-Policy', `default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors ${frameAncestors}`);
   next();
 });
+
+// Reject non-internal traffic before parsing bodies.
+app.use(express.json({ limit: '32kb', strict: true }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'double-vpn', enabled: true });
@@ -149,6 +159,7 @@ app.post('/api/security/shield/session', (req, res) => {
   const adminHeader = req.header('x-admin-token');
   if (!isValidAdminCredential(authorization, adminHeader, operatorToken)) {
     loginFailures.record(req.ip ?? 'unknown');
+    securityAudit('login_denied', { source: req.ip ?? 'unknown' });
     res.status(401).json({ ok: false, error: 'Nieprawidłowy token operatora.' });
     return;
   }
@@ -163,6 +174,7 @@ app.post('/api/security/shield/session', (req, res) => {
   const token = crypto.randomBytes(32).toString('base64url');
   const expiresAtMs = Date.now() + 60 * 60 * 1000;
   sessions.set(token, { sessionId, token, expiresAtMs });
+  securityAudit('login_success', { sessionId, source: req.ip ?? 'unknown' });
   res.json({
     ok: true,
     sessionId,
@@ -176,6 +188,7 @@ app.delete('/api/security/shield/session', (req, res) => {
   const session = getSession(req);
   if (!session) { res.status(403).json({ ok: false }); return; }
   sessions.delete(session.token);
+  securityAudit('logout', { sessionId: session.sessionId });
   res.status(204).end();
 });
 
@@ -187,33 +200,41 @@ app.get('/api/state', async (req, res) => {
 
 app.post('/api/vm/double-vpn', async (req, res) => {
   if (!requireSession(req, res)) return;
-  const patch = (req.body && typeof req.body === 'object' ? req.body : {}) as DoubleVpnPatch;
-  const updated = applyDoubleVpnPatch(vmState, patch.restoreDoubleVpn ? { restoreDoubleVpn: true } : patch);
+  if (!req.is('application/json') || !req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    res.status(400).json({ ok: false, error: 'Wymagany obiekt JSON.' }); return;
+  }
+  const patch = req.body as DoubleVpnPatch;
+  const updated = applyDoubleVpnPatch(vmState, patch);
   if (!updated.ok) {
     res.status(400).json(updated);
     return;
   }
+  persistState(updated.state);
   vmState = updated.state;
-  persistState();
+  securityAudit('vpn_policy_saved', { blocked: updated.blocked, sessionId: getSession(req)?.sessionId ?? 'unknown' });
   res.json({ ok: true, blocked: updated.blocked, message: updated.logMessage, state: { ...vmState, vpnTelemetry: await readMitekVpnTelemetry() } });
 });
 
 let rootBusy = false;
 app.post('/api/vm/root/execute', async (req, res) => {
   if (!requireSession(req, res)) return;
+  if (!rootCredential) { res.status(503).json({ ok: false, error: 'Brak odrębnego poświadczenia ROOT.' }); return; }
   if (!allowCredentialAttempt(req, res, rootFailures)) return;
-  if (!isValidAdminCredential(undefined, req.header('x-root-operator'), operatorToken)) {
+  if (!isValidAdminCredential(undefined, req.header('x-root-operator'), rootCredential)) {
     rootFailures.record(req.ip ?? 'unknown');
+    securityAudit('root_auth_denied', { source: req.ip ?? 'unknown' });
     res.status(401).json({ ok: false, error: 'Wymagane ponowne uwierzytelnienie operatora.' }); return;
   }
   rootFailures.clear(req.ip ?? 'unknown');
   if (rootBusy) { res.status(409).json({ ok: false, error: 'Wykonawca zajęty.' }); return; }
   rootBusy = true;
   try {
-    const secrets = [operatorToken, ...Array.from(sessions.keys()), ...Object.entries(process.env)
+    const secrets = [operatorToken, rootCredential, ...Array.from(sessions.keys()), ...Object.entries(process.env)
       .filter(([name, value]) => value && value.length >= 8 && /TOKEN|SECRET|PASSWORD|KEY|CREDENTIAL|AUTH/i.test(name))
       .map(([, value]) => value!)];
+    securityAudit('root_requested', { sessionId: getSession(req)?.sessionId ?? 'unknown' });
     const report = await buildRootReport(req.body?.command, req.body?.confirmed === true, configuredRunner(), secrets);
+    securityAudit('root_result', { reportId: report.id, status: report.status, exitCode: report.exitCode, durationMs: report.durationMs });
     res.json({ ok: report.status === 'executed', report });
   } finally { rootBusy = false; }
 });
@@ -232,10 +253,15 @@ app.use(express.static(distDir, { index: false, redirect: false, dotfiles: 'deny
 app.use((_req, res) => res.status(404).type('text').send('Linux_Shadow: resource not found.'));
 app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (res.headersSent) { next(err); return; }
+  const status = (err as {status?: number} | null)?.status;
+  if (status === 400 || status === 413 || status === 415) { res.status(status).json({ ok: false, error: 'Nieprawidłowe lub zbyt duże żądanie.' }); return; }
+  securityAudit('server_error');
   res.status(500).json({ ok: false, error: 'Błąd serwera Linux_Shadow. Sprawdź konfigurację i logi procesu.' });
 });
 
-const httpServer = http.createServer(app);
+const httpServer = http.createServer({ maxHeaderSize: 16384, headersTimeout: 10000, requestTimeout: 30000, keepAliveTimeout: 5000 }, app);
+httpServer.maxHeadersCount = 64;
+httpServer.maxRequestsPerSocket = 100;
 httpServer.listen(PORT, HOST, () => {
   const address = httpServer.address();
   const activePort = typeof address === 'object' && address ? address.port : PORT;

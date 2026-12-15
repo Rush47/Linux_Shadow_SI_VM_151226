@@ -30,7 +30,7 @@ NODE_ENV=production node --env-file=.env --import tsx Linux_Shadow_server.ts
 | HOST | 127.0.0.1 | adres nasłuchu; nie wystawiaj publicznie |
 | PORT | 3000 | port HTTP |
 | SVL_TOKEN_OPERATOR | automatyczny | prywatny token operatora; legacy SHADOW_ADMIN_TOKEN jest obsługiwany |
-| SHADOW_INTERNAL_CIDRS | prywatne zakresy IPv4 | ustaw wąską listę zaufanych źródeł; loopback zawsze dozwolony |
+| SHADOW_INTERNAL_CIDRS | wyłącznie loopback | ustaw wąską listę zaufanych źródeł; loopback zawsze dozwolony |
 | SHADOW_PREVIEW_ORIGINS | pusty | opcjonalne dokładne zaufane origin HTTPS dla iframe |
 
 Skrypty start/dev/preview wczytują .env przez Node --env-file-if-exists. Zmienne środowiskowe platformy mają pierwszeństwo.

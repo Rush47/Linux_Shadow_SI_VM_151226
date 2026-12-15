@@ -24,7 +24,7 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
   const server = fileURLToPath(new URL('../../Linux_Shadow_server.ts', import.meta.url));
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), server], {
     cwd, env: { ...process.env, HOST: '127.0.0.1', PORT: '0',
-      SVL_TOKEN_OPERATOR: 'integration-test-only', SHADOW_ROOT_EXECUTOR: '', SHADOW_MITEK_VPN_HOP1: '', SHADOW_MITEK_VPN_HOP2: '',
+      SVL_TOKEN_OPERATOR: 'integration-test-only', SHADOW_ROOT_EXECUTOR: '', SHADOW_ROOT_OPERATOR_TOKEN: '', SHADOW_ROOT_EXECUTOR_SHA256: '', SHADOW_MITEK_VPN_HOP1: '', SHADOW_MITEK_VPN_HOP2: '',
       SHADOW_PREVIEW_ORIGINS: 'https://aistudio.google.com', SHADOW_INTERNAL_CIDRS: '127.0.0.1/32' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -46,6 +46,8 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     const root = await get('/');
     assert.equal(root.status, 200);
     assert.match(root.headers.get('content-security-policy') || '', /frame-ancestors https:\/\/aistudio\.google\.com/);
+    assert.match(root.headers.get('permissions-policy') || '', /camera=\(\)/);
+    assert.equal(root.headers.get('x-frame-options'), null);
     const html = await root.text();
     assert.match(html, /Linux_Shadow/);
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
@@ -75,6 +77,13 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     const stateData = await stateResponse.json();
     assert.equal(stateData.state.doubleVpn.tunnelActive, false);
     assert.equal(stateData.state.vpnTelemetry.status, 'unconfigured');
+    const policyHeaders = { 'X-Shadow-Session': session.token, 'Content-Type': 'application/json' };
+    for (const body of ['[]', '{"restoreDoubleVpn":"yes"}', '{"hop1":[]}', '{"unexpected":true}', '{']) {
+      assert.equal((await get('/api/vm/double-vpn', {method:'POST', headers:policyHeaders, body})).status,400);
+    }
+    const saved = await get('/api/vm/double-vpn', {method:'POST', headers:policyHeaders, body:JSON.stringify({hop1:{endpoint:'entry.example:51820'},hop2:{endpoint:'exit.example:51820'}})});
+    assert.equal(saved.status,200);
+    assert.equal(fs.statSync(path.join(cwd,'data','vm-transmission-state.json')).mode & 0o777, 0o600);
     assert.equal((await get('/api/vm/root/execute', { method: 'POST' })).status, 403);
     const rootHeaders = { 'X-Shadow-Session': session.token, 'Content-Type': 'application/json' };
     assert.equal((await get('/api/vm/root/execute', { method: 'POST', headers: rootHeaders, body: JSON.stringify({ command: 'id', confirmed: true }) })).status, 401);

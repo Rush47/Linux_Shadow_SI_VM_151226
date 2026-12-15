@@ -86,3 +86,5 @@ W Settings → GitHub sprawdź konto, repozytorium oraz gałąź. Wbudowana inte
 - [README projektu](../README.md) i [architektura](Linux_Shadow_Architecture.md).
 
 Konsola ROOT wymaga osobnego, zweryfikowanego wykonawcy VM; [konfiguracja](Linux_Shadow_ROOT.md). Sam podgląd AI Studio go nie zapewnia.
+
+Jeżeli używasz dedykowanego launchera VM, skonfiguruj także SHADOW_ROOT_EXECUTOR_SHA256 i oddzielny SHADOW_ROOT_OPERATOR_TOKEN w Secrets. Bez jawnego CIDR dostęp jest ograniczony do loopback; jeśli zaufany proxy AI Studio wymaga dostępu z innego adresu, dodaj tylko jego zweryfikowany zakres. Nie wyłączaj uwierzytelniania ani pinu launchera.

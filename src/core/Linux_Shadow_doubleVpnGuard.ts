@@ -81,8 +81,16 @@ export function applyDoubleVpnPatch(
   nowIso = new Date().toISOString()
 ): { ok: true; state: VmTransmissionState; logMessage: string; blocked: boolean } | { ok: false; error: string } {
   const cur = state.doubleVpn;
+  const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+  const invalid = { ok: false as const, error: 'Nieprawidłowa struktura aktualizacji polityki VPN.' };
+  if (!isRecord(patch) || Object.keys(patch).some(k => !['requestedMode','hop1','hop2','restoreDoubleVpn'].includes(k))) return invalid;
+  if (patch.restoreDoubleVpn !== undefined && typeof patch.restoreDoubleVpn !== 'boolean') return invalid;
+  if (patch.restoreDoubleVpn && Object.keys(patch).length !== 1) return invalid;
+  for (const hop of [patch.hop1, patch.hop2]) {
+    if (hop !== undefined && (!isRecord(hop) || Object.keys(hop).some(k => !['name','protocol','endpoint','connected'].includes(k)))) return invalid;
+  }
 
-  if (patch.restoreDoubleVpn) {
+  if (patch.restoreDoubleVpn === true) {
     const restored: DoubleVpnPolicyState = {
       ...cur,
       enforceDoubleVpnOnly: true,
@@ -178,7 +186,7 @@ export function applyDoubleVpnPatch(
     ...candidate,
     tunnelActive: false,
     killSwitchEngaged: false,
-    blockReason: gate.reason,
+    blockReason: gate.reason ?? 'Brak potwierdzenia rzeczywistego łańcucha VPN.',
     blockedAttemptsCount: cur.blockedAttemptsCount + (blocked ? 1 : 0),
   };
 
