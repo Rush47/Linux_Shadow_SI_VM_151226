@@ -2880,7 +2880,14 @@ function loadInitialState(): VmTransmissionState {
                     : createInitialRaidMirrorState().vmNodes,
               }
             : createInitialRaidMirrorState(),
-          githubSync: parsed.githubSync
+          // Do not restore legacy fabricated sync confirmations or another remote's state.
+          githubSync: parsed.githubSync &&
+            parsed.githubSync.owner === DEFAULT_GITHUB_OWNER &&
+            parsed.githubSync.repoName === DEFAULT_GITHUB_REPO_NAME &&
+            parsed.githubSync.branch === DEFAULT_GITHUB_BRANCH &&
+            parsed.githubSync.remoteHeadSha !== 'a1c9f42' &&
+            !(parsed.githubSync.lastSyncStatus === 'SYNCED_BIDIRECTIONAL' &&
+              (!parsed.githubSync.remoteHeadSha || !parsed.githubSync.lastRemoteConfirmedAt))
             ? {
                 ...createInitialGithubSyncState(undefined, ghEnv.configured, ghEnv.ownerEnv),
                 ...parsed.githubSync,
