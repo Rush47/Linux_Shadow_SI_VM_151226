@@ -40,8 +40,8 @@ export interface SecurityHardeningMetrics {
   exclusiveSessionLock: boolean;
   cspActive: boolean;
   iframeCompatibleFraming: boolean;
-  dependencyAuditVulnerabilities: 0;
-  dependencyAuditPackagesChecked: number;
+  dependencyAuditVulnerabilities: number | null;
+  dependencyAuditPackagesChecked: number | null;
 }
 
 const MAX_TRACKED_KEYS = 2048;
@@ -56,7 +56,8 @@ export function stripUnsafeObjectKeys<T>(
   onBlockedKey?: (key: string) => void,
   depth = 0
 ): T {
-  if (depth > 24 || input === null || typeof input !== 'object') {
+  if (depth > 24) return null as T;
+  if (input === null || typeof input !== 'object') {
     return input;
   }
   if (Array.isArray(input)) {
@@ -628,8 +629,8 @@ export function createRuntimeSecurityTracker(
     exclusiveSessionLock: false,
     cspActive: true,
     iframeCompatibleFraming: true,
-    dependencyAuditVulnerabilities: 0,
-    dependencyAuditPackagesChecked: 390,
+    dependencyAuditVulnerabilities: null,
+    dependencyAuditPackagesChecked: null,
   };
 
   return {
@@ -684,13 +685,14 @@ export function applyHardenedSecurityHeaders(
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:",
+      process.env.NODE_ENV === 'production' ? "script-src 'self' blob:" : "script-src 'self' 'unsafe-inline' blob:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
       "media-src 'self' data: blob:",
-      "connect-src 'self' ws: wss: http: https: blob:",
+      "connect-src 'self' wss: ws: blob:",
       "worker-src 'self' blob:",
+      "frame-ancestors 'self' " + (process.env.SHADOW_FRAME_ANCESTORS ?? '').split(',').map(v => v.trim()).filter(v => /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(v)).join(' '),
     ].join('; ')
   );
 }
