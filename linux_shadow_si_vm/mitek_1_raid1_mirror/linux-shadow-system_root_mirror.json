@@ -1,0 +1,1170 @@
+{
+  "mirrorType": "RAID-1_1TO1_SYSTEM_MIRROR",
+  "arrayName": "/dev/md0",
+  "parityStatus": "[2/2] [UU] 100% IN_SYNC",
+  "sourceVm": {
+    "vmName": "Linux_Shadow_SI_VM",
+    "hostStation": "Mitek_1",
+    "kernelRelease": "AEON-OMEGA OS v1.0.0 · OMEGA-KERNEL-97 (1.0.0-aeon-omega-unlocked · Host: Linux 4.19.0-gvisor (x64))",
+    "device": "/dev/nvme0n1p1 -> /dev/md0 [Leg 0]"
+  },
+  "targetMirrorVmOnMitek1": {
+    "shipName": "Mitek_1",
+    "callsign": "MITEK-1",
+    "vmId": "VM_Mitek_1_Mirror_RAID1",
+    "coreVmId": "VM_Mitek_1_Core",
+    "engine": "A97-Omega-Relational-Resonance-V8",
+    "unrealEngineEdition": "Unreal Engine 5.6 Enterprise Apex (MegaLights + Lumen GI + Nanite Tessellation + Pixel Streaming 2.0)",
+    "commander": "AEGIS-2 (Omega 97 · A97-Omega-Relational-Resonance-V8 · Audytowany Nadzór Infrastruktury)",
+    "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+    "mcpEndpoint": "ssh+mcp://mitek_1/omega_97/raid1_mirror",
+    "device": "/dev/nvme1n1p1 -> /dev/md0 [Leg 1]"
+  },
+  "githubProjectMirror": {
+    "owner": "Rush47",
+    "repoName": "Linux_Shadow_SI_VM_151226",
+    "branch": "main",
+    "syncMode": "bidirectional"
+  },
+  "systemChecksumSha256": "c0856dee7a4a0e500d9389ff885a2904bad5ec1b01206d24454c87c0e678492a",
+  "mirroredFilesCount": 205,
+  "mirroredBytes": 5428896,
+  "syncedAt": "2026-12-15T09:49:25.041Z",
+  "vmNexusNodes": [
+    {
+      "id": "Linux_Shadow_SI_VM",
+      "name": "Linux_Shadow_SI_VM",
+      "role": "Główna maszyna wirtualna systemu (Host: statek Mitek_1 · KERNEL /root RESTRICTED · AEGIS-2 Audytowany Nadzór · RAID-1 Primary Leg 0) · Admin: Linux_Shadow_SI_VM",
+      "mode": "HYBRYDA SSH+MCP",
+      "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+      "mcpEndpoint": "ssh+mcp://mitek_1/omega_97/linux_shadow_si_vm",
+      "vllmPort": 8000,
+      "vcpu": 32,
+      "ramGb": 128,
+      "storageGb": 2000,
+      "status": "POŁĄCZONA",
+      "raidMemberRole": "RAID1_PRIMARY_ORIGIN",
+      "raidDevice": "/dev/nvme0n1p1 -> /dev/md0 [Leg 0 · Host Mitek_1]",
+      "raidParityStatus": "[UU] 100% SYNCED",
+      "mirroredSystemPath": "linux_shadow_si_vm/linux-shadow-vm-manifest.json",
+      "lastMirroredAt": "2026-12-15T09:49:25.041Z"
+    },
+    {
+      "id": "VM_Mitek_1_Mirror_RAID1",
+      "name": "VM_Mitek_1_Mirror_RAID1",
+      "role": "Lustrzane Odbicie 1:1 Systemu Linux_Shadow_SI_VM na statku Mitek_1 (RAID-1 /dev/md0 + DRBD9)",
+      "mode": "HYBRYDA SSH+MCP",
+      "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+      "mcpEndpoint": "ssh+mcp://mitek_1/omega_97/raid1_mirror",
+      "vllmPort": 8000,
+      "vcpu": 32,
+      "ramGb": 128,
+      "storageGb": 2000,
+      "status": "POŁĄCZONA",
+      "raidMemberRole": "RAID1_MIRROR_MITEK1",
+      "raidDevice": "/dev/nvme1n1p1 -> /dev/md0 [Leg 1 · Mitek_1]",
+      "raidParityStatus": "[UU] 100% SYNCED",
+      "mirroredSystemPath": "linux_shadow_si_vm/mitek_1_raid1_mirror/linux-shadow-system_root_mirror.json",
+      "lastMirroredAt": "2026-12-15T09:49:25.041Z"
+    },
+    {
+      "id": "VM_Mitek_1_Core",
+      "name": "VM_Mitek_1_Core",
+      "role": "Rdzeń pokładowy Mitek_1 (Omega 97 · A97-Omega-Relational-Resonance-V8 :8000 · Binarna Hiperprzestrzeń) · Admin: Linux_Shadow_SI_VM",
+      "mode": "HYBRYDA SSH+MCP",
+      "sshTarget": "root@mitek-1.binary-hyperspace.internal:2222",
+      "mcpEndpoint": "ssh+mcp://mitek_1/omega_97",
+      "vllmPort": 8000,
+      "vcpu": 32,
+      "ramGb": 128,
+      "storageGb": 2000,
+      "status": "POŁĄCZONA",
+      "raidMemberRole": "RAID1_CORE_MITEK1",
+      "raidDevice": "/dev/drbd0 -> /dev/md0 [Mitek_1 Core]",
+      "raidParityStatus": "[UU] 100% SYNCED",
+      "mirroredSystemPath": "linux_shadow_si_vm/mitek_1_raid1_mirror/linux-shadow-mitek_1_core_state.json",
+      "lastMirroredAt": "2026-12-15T09:49:25.041Z"
+    },
+    {
+      "id": "VM_Shadow_01",
+      "name": "VM_Shadow_01",
+      "role": "Węzeł pomocniczy KVM / cgroup (Mostek interfejsu 1:1 dla Linux_Shadow_SI_VM @ Mitek_1)",
+      "mode": "HYBRYDA SSH+MCP",
+      "sshTarget": "root@vm-shadow-01.binary-hyperspace.internal:2201",
+      "mcpEndpoint": "ssh+mcp://mitek_1/vm_nexus/vm_shadow_01",
+      "vllmPort": 8001,
+      "vcpu": 32,
+      "ramGb": 128,
+      "storageGb": 2000,
+      "status": "POŁĄCZONA",
+      "raidMemberRole": "RAID1_CORE_MITEK1",
+      "raidDevice": "/dev/drbd0-shadow01 -> /dev/md0 [Bridge]",
+      "raidParityStatus": "[UU] 100% SYNCED",
+      "mirroredSystemPath": "linux_shadow_si_vm/linux-shadow-nodes_map.conf",
+      "lastMirroredAt": "2026-12-15T09:49:25.041Z"
+    },
+    {
+      "id": "VM_Shadow_02",
+      "name": "VM_Shadow_02",
+      "role": "Węzeł świadek parzystości SHA-256 RAID-1 i telemetrii hiperprzestrzennej MCP · Admin: Linux_Shadow_SI_VM",
+      "mode": "HYBRYDA SSH+MCP",
+      "sshTarget": "root@vm-shadow-02.binary-hyperspace.internal:2202",
+      "mcpEndpoint": "ssh+mcp://mitek_1/vm_nexus/vm_shadow_02",
+      "vllmPort": 8002,
+      "vcpu": 16,
+      "ramGb": 64,
+      "storageGb": 2000,
+      "status": "POŁĄCZONA",
+      "raidMemberRole": "RAID1_WITNESS_SHA256",
+      "raidDevice": "/dev/md0-bitmap [SHA-256 Witness]",
+      "raidParityStatus": "[UU] VERIFIED",
+      "mirroredSystemPath": "linux_shadow_si_vm/mitek_1_raid1_mirror/linux-shadow-mdstat_raid1.conf",
+      "lastMirroredAt": "2026-12-15T09:49:25.041Z"
+    },
+    {
+      "id": "VM_Lucy_Mesh_01_10000",
+      "name": "VM_Lucy_Mesh_01_10000",
+      "role": "Mostek kworum RAID-1 i siatki floty Lucy_01 – Lucy_10000 (Double VPN) · Admin: Linux_Shadow_SI_VM",
+      "mode": "HYBRYDA SSH+MCP",
+      "sshTarget": "root@lucy-01.binary-hyperspace.internal:22",
+      "mcpEndpoint": "mcp+tls://lucy-01.binary-hyperspace.mesh:9443",
+      "vllmPort": 8003,
+      "vcpu": 32,
+      "ramGb": 128,
+      "storageGb": 2000,
+      "status": "POŁĄCZONA",
+      "raidMemberRole": "RAID1_QUORUM_MESH",
+      "raidDevice": "/dev/drbd1 [Quorum Relay Lucy_01..10000]",
+      "raidParityStatus": "[UU] 100% SYNCED",
+      "mirroredSystemPath": "linux_shadow_si_vm/linux-shadow-nodes_map.conf",
+      "lastMirroredAt": "2026-12-15T09:49:25.041Z"
+    }
+  ],
+  "filesManifest": [
+    {
+      "path": ".env.example",
+      "sizeBytes": 389,
+      "sha256": "119ee3d71e4e2c1af24c1f0120fe17ae2a32570af3d40afa996b3ed8db9dddd7"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sizeBytes": 473,
+      "sha256": "d3a469a88742fe1752b09fa70c63a3fb12f40956c5e2131edd5e4842b6e49ef1"
+    },
+    {
+      "path": ".gitignore",
+      "sizeBytes": 79,
+      "sha256": "33b9f4123f799f0b25a48f8bb2924f8d4be80e4964eed178c22d9968bbc23819"
+    },
+    {
+      "path": "bun.lock",
+      "sizeBytes": 95574,
+      "sha256": "71afeaa540c64c51a2fd35cca9f5ad51e1bc594411a122e232ec34aaae40792f"
+    },
+    {
+      "path": "data/earth_defense_contingency_plan.json",
+      "sizeBytes": 13332,
+      "sha256": "0579540e88b49df54eeb37dab5263256da55aea4d8a75c58f9d99b5279fe1052"
+    },
+    {
+      "path": "data/earth_module_manifest.json",
+      "sizeBytes": 2012,
+      "sha256": "0312f2e8439d48b0e1f28b545f4bd8a47c25af8b48283e347803fc9d06db6d4e"
+    },
+    {
+      "path": "index.html",
+      "sizeBytes": 1553,
+      "sha256": "a1b923b82ae1c74a9f0d150e95b6ef6d788f0d5b0c46111f41fe19c16917e29f"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-abarkus_counting_manifest.json",
+      "sizeBytes": 3402,
+      "sha256": "d5dc87880f9f40585aec5c39befb7deb842f2eb2b3461e22a6e0c801a49c4a38"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-abarkus_ultimate_core.cpp",
+      "sizeBytes": 4545,
+      "sha256": "04e0780c62aef2758382763f6b0f708da67f3d9806df3cfa3ba35ea46eb54779"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-dual-world-mirror.json",
+      "sizeBytes": 4185,
+      "sha256": "0da67e1c86a8362eabdd79f92debc958cd839b2c9a7c2cf8aa8649ab0731f285"
+    },
+    {
+      "path": "linux_shadow_si_vm/field_expansion_evolution/linux-shadow-field_expansion_ai_evolution.cpp",
+      "sizeBytes": 7711,
+      "sha256": "c79e7ac13973de773a8a5aa2ecfd158e37973e58c9d6d3c2d3e9df0c695dcaee"
+    },
+    {
+      "path": "linux_shadow_si_vm/mateusz_1/linux-shadow-mateusz1_asa_rr_reaction_engine.cpp",
+      "sizeBytes": 5668,
+      "sha256": "7e81d8745ebfc86bf793b5d8ba126bb9592484e66a58733e4a515e278c0a82e6"
+    },
+    {
+      "path": "linux_shadow_si_vm/mateusz_1/linux-shadow-mateusz1_manifest.json",
+      "sizeBytes": 1458,
+      "sha256": "412de9041868c9533e6d5e32a76d5387104abaf87ceef1dfaa46e10c5379314b"
+    },
+    {
+      "path": "linux_shadow_si_vm/mitek_1_asa_evolution/linux-shadow-asa_gate_chipset.cpp",
+      "sizeBytes": 12575,
+      "sha256": "b82fdb890c16a41fb6ea4d2d03d1cf993400d497f574badbab80b2c0d93ba0c5"
+    },
+    {
+      "path": "linux_shadow_si_vm/mitek_1_asa_evolution/linux-shadow-mitek1_asa_database_manifest.json",
+      "sizeBytes": 1375,
+      "sha256": "4cf83ba1e1631e901e52322ddb8ff11b18b48dfed4da3793d4decac70b2317ea"
+    },
+    {
+      "path": "linux_shadow_si_vm/mitek_1/linux-shadow-abarkus_omni_supreme_v61.cpp",
+      "sizeBytes": 3021,
+      "sha256": "c64a914a5ff55d5e823fa0441b41d9ca08a839a72f97dea29a8be05d52a6691b"
+    },
+    {
+      "path": "linux_shadow_si_vm/mitek_1/linux-shadow-mitek1_supreme_v61_manifest.json",
+      "sizeBytes": 1107,
+      "sha256": "d3d9581662158c622bcf67b55d158cb940db12d83783483d6840713ce4712d96"
+    },
+    {
+      "path": "linux_shadow_si_vm/mitek_1/linux-shadow-non_positional_counting_manifest.json",
+      "sizeBytes": 1582,
+      "sha256": "8ae2e19ea6764ed4b6a18204485ca5c81e7cc637537c9e2fb55df2b97f2af8e2"
+    },
+    {
+      "path": "linux_shadow_si_vm/mitek_1/linux-shadow-non_positional_np10.cpp",
+      "sizeBytes": 2290,
+      "sha256": "be58c73c758a5bcc02200a386e5f571d386c7d3f39def7feeb1fc128dca2530d"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-nodes_map.conf",
+      "sizeBytes": 1729,
+      "sha256": "cdf8873d3e058c95547c115656142ae2f30d245557402488f04c56acfb137cf2"
+    },
+    {
+      "path": "linux_shadow_si_vm/protocol_97_secure/linux-shadow-iso97_secure_hcp97.cpp",
+      "sizeBytes": 7739,
+      "sha256": "956eccb2e05c96fedbc429cd714fe09393bd67e2360dc45fd0e4f172ed6aa1cd"
+    },
+    {
+      "path": "linux_shadow_si_vm/protocol_97_secure/linux-shadow-protocol_97_secure_manifest.json",
+      "sizeBytes": 5216,
+      "sha256": "d1abdc2cbc67e317aceb263af650dc624ebe4f2e3ae16ae4dd117e7162920acf"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-shadow-kernel-omega.json",
+      "sizeBytes": 5911,
+      "sha256": "5d0d97ed006537615101ca39bcdf0c41e4fb36332bbe897bcdd809d8de3539a5"
+    },
+    {
+      "path": "linux_shadow_si_vm/state_matrix_sigma/linux-shadow-state_matrix_o1_sigma.cpp",
+      "sizeBytes": 4156,
+      "sha256": "f0c0f583b90719ae8b072409ec0dc24f8b9da856f4ac8ca96893672f8c809c5c"
+    },
+    {
+      "path": "linux_shadow_si_vm/state_matrix_sigma/linux-shadow-state_matrix_sigma_manifest.json",
+      "sizeBytes": 935,
+      "sha256": "958d72affac48fb7655cf874541c6c4c8773a9d197e517356a67caf2f0810a27"
+    },
+    {
+      "path": "linux_shadow_si_vm/structural_infinity_8d/linux-shadow-structural_infinity_8d_manifest.json",
+      "sizeBytes": 1320,
+      "sha256": "365d238a1060e60c8b2c90af42435d5997cf4d4107f7195064d3ebfdde0d1ae0"
+    },
+    {
+      "path": "linux_shadow_si_vm/structural_infinity_8d/linux-shadow-total_resolver_8d.cpp",
+      "sizeBytes": 7794,
+      "sha256": "44bc9541e71a295e2c42b26ef707591bb871af778b0e343e0a8579423a805e76"
+    },
+    {
+      "path": "linux_shadow_si_vm/structural_infinity_binary/linux-shadow-structural_binary_manifest.json",
+      "sizeBytes": 2333,
+      "sha256": "d3bfe316da0c075b2a0d1b5605cdd17df5c2e8430c7272e92d048f88c3413050"
+    },
+    {
+      "path": "linux_shadow_si_vm/structural_infinity_binary/linux-shadow-structural_binary_v2.cpp",
+      "sizeBytes": 9516,
+      "sha256": "6506e08452448d94cc5e0369591083daec324ecc64a74ca2831290bca047e249"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-subagent-aistudio-connection.json",
+      "sizeBytes": 1094,
+      "sha256": "692df1f45c88682e734f36e3c9abe5da63745e1c39e5007a9a259ebb27df2f60"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-subagent-bridge.json",
+      "sizeBytes": 2015,
+      "sha256": "20a30cb1acc0893cd98eeb470f220e9f72b89580804823e9c6d01a28c0b9e240"
+    },
+    {
+      "path": "linux_shadow_si_vm/linux-shadow-vm-manifest.json",
+      "sizeBytes": 9849,
+      "sha256": "85add2c3f5ce55060cebe98f47845ccfbfff5cb33bde5e15c6fb03a5f9de4dda"
+    },
+    {
+      "path": "metadata.json",
+      "sizeBytes": 209,
+      "sha256": "d9511a361ad4393d87b9463204938506cb2d84047283c77a21ecf83746e0c236"
+    },
+    {
+      "path": "package.json",
+      "sizeBytes": 1129,
+      "sha256": "897b3e2accb19f528e7f1ba147aaf1854b221f52b06559c510ad3ee778891732"
+    },
+    {
+      "path": "README.md",
+      "sizeBytes": 1918,
+      "sha256": "297e4d9b1c7649d6ba85ae5786587c8b34656c515f77dd350689c6f9d7ece376"
+    },
+    {
+      "path": "scripts/mcp-stdio.mjs",
+      "sizeBytes": 6761,
+      "sha256": "443f6ff9b17dc09f8f597e0bee2a16f0138bd19a0fdc79ce2102c88e91e40651"
+    },
+    {
+      "path": "linux-shadow-server.ts",
+      "sizeBytes": 559443,
+      "sha256": "26f764cc42e491e8798e0db6c2b94f01d98840ac9d4de1e3ab7afc163b57489f"
+    },
+    {
+      "path": "src/linux-shadow-App.tsx",
+      "sizeBytes": 83660,
+      "sha256": "136be35a422308406ce8f25a8a1f978daa65d0800207f24d6eb9bef406235787"
+    },
+    {
+      "path": "src/components/linux-shadow-AppErrorBoundary.tsx",
+      "sizeBytes": 1428,
+      "sha256": "6603aaa755c139f94a40c4f8e57a25ef9420b535e4ce8ae233e000f01bac06b4"
+    },
+    {
+      "path": "src/components/linux-shadow-ChatChartWidget.tsx",
+      "sizeBytes": 5577,
+      "sha256": "b21eb6245c323954406d4b84e751eecbe69facccbdad3c14f2bc10ddc5e7e414"
+    },
+    {
+      "path": "src/components/linux-shadow-ChatInteractiveLibrary.tsx",
+      "sizeBytes": 29518,
+      "sha256": "455f714506f58a629de43ad4c27e965df2edbfe719e7a0b249caf2e37b3804c5"
+    },
+    {
+      "path": "src/components/linux-shadow-CodexCliPanel.tsx",
+      "sizeBytes": 6040,
+      "sha256": "c65f72ac137d450b0666a954a857a5be5cd8b6246d34125abbf4c6314ff57bc3"
+    },
+    {
+      "path": "src/components/linux-shadow-CommandPaletteModal.tsx",
+      "sizeBytes": 6651,
+      "sha256": "70d0c901b82324aeea0a7305c247a3d6d6d0ce97df21f2bb1d45b6f01e0d56e3"
+    },
+    {
+      "path": "src/components/linux-shadow-EndpointConfigPanel.tsx",
+      "sizeBytes": 69940,
+      "sha256": "a448feb4ee97e740145cc05dc8f46946a47828d69877b29e4510a37efbfbec33"
+    },
+    {
+      "path": "src/components/linux-shadow-FleetModulePanel.tsx",
+      "sizeBytes": 48676,
+      "sha256": "3dac3d420d015edd51e5b0fdfcdc0ffc8b93075b53f279d3ad0b031bdf3ac605"
+    },
+    {
+      "path": "src/components/linux-shadow-FleetSolarMapViewport.tsx",
+      "sizeBytes": 68731,
+      "sha256": "0b2670faab21cda40800770ee3061b06e60ad10c82f028ff1c054ff138cd0967"
+    },
+    {
+      "path": "src/components/linux-shadow-GeneratedScene.tsx",
+      "sizeBytes": 2311,
+      "sha256": "9c699da6ffffe6f8bae1efcd38e6dc2ce8812fc28f5594cb5b0bf3603375f9b1"
+    },
+    {
+      "path": "src/components/linux-shadow-GeneratedUiLibrary.tsx",
+      "sizeBytes": 19679,
+      "sha256": "36f63fd2788b30915889b0addc3366664d86264adc07b9fb9293b6cf32d09c5b"
+    },
+    {
+      "path": "src/components/linux-shadow-HamachiSphericalMeshPanel.tsx",
+      "sizeBytes": 34718,
+      "sha256": "0aa868825b2a82468b97a0f828e8b34dc2a84bd0ac36261ab45ef839d2a273b3"
+    },
+    {
+      "path": "src/components/linux-shadow-HyperspaceChannelPanel.tsx",
+      "sizeBytes": 65682,
+      "sha256": "ac2a07dde94aa4f5c6ce68b05e1ec65533e00c9c9dfa782b5d2c3f8bcaf47e89"
+    },
+    {
+      "path": "src/components/linux-shadow-InfrastructureVaultAndAlexandriaPanel.tsx",
+      "sizeBytes": 32075,
+      "sha256": "02fd8fe8338705362cd282a4f92e7155923404f27abc870dbae187e7417b69c2"
+    },
+    {
+      "path": "src/components/linux-shadow-LinuxVmAutonomyMitek1Panel.tsx",
+      "sizeBytes": 10152,
+      "sha256": "5fbfc463e73bdd1f237802840281338772a49ed5046568a5f93048720bf8b867"
+    },
+    {
+      "path": "src/components/linux-shadow-LiveDisplayCanvas.tsx",
+      "sizeBytes": 40588,
+      "sha256": "8cc396a93cf301dfc8042cb3d7ded658954cee786ec9e25a5c6af30ad733cb3b"
+    },
+    {
+      "path": "src/components/linux-shadow-MashaNumericalAiPanel.tsx",
+      "sizeBytes": 46074,
+      "sha256": "e476eb41271bd4c0733c48e02c69d490186e191b75c5cee2e7cc6ba5710ed746"
+    },
+    {
+      "path": "src/components/linux-shadow-Mateusz1WorkbenchPanel.tsx",
+      "sizeBytes": 68236,
+      "sha256": "66ef304d13d3e445b514f87b3d7cbb879e7cd1c50cf026c469da1107951362c1"
+    },
+    {
+      "path": "src/components/linux-shadow-MatrixTranspositionGraphic.tsx",
+      "sizeBytes": 11227,
+      "sha256": "a0eca547b8c3d6dcc3a9fa87207df2fc1b72e4b1b4f18bf09336a4dd0102e08e"
+    },
+    {
+      "path": "src/components/linux-shadow-Mitek1AbarkusPanel.tsx",
+      "sizeBytes": 64141,
+      "sha256": "dee532fe381049552caaf507ebd25ea46e895b013bfeb997259abe70d1f767ed"
+    },
+    {
+      "path": "src/components/linux-shadow-Mitek1NonPositionalPanel.tsx",
+      "sizeBytes": 38419,
+      "sha256": "1abbda35d8af2063f4aa742e4a8ec850bbdb6d898918f462147357189851f32d"
+    },
+    {
+      "path": "src/components/linux-shadow-Mitek1SupremeLogicTab.tsx",
+      "sizeBytes": 31896,
+      "sha256": "b7008d8b7d7867e4fdcd2daee5445608268fb7e3fc3d16195a762651defefe22"
+    },
+    {
+      "path": "src/components/linux-shadow-MitekAsaEvolutionPanel.tsx",
+      "sizeBytes": 133895,
+      "sha256": "fb26d4c2a64a15cf394ab618feac7e9c2bfd2b8aab40f32fe7bd5e05af038e85"
+    },
+    {
+      "path": "src/components/linux-shadow-NikolaChatPanel.tsx",
+      "sizeBytes": 119792,
+      "sha256": "8a66a35bfc585e9683b37c420ddcc609ac0dc9af9a9d954d2960c38716cf71cb"
+    },
+    {
+      "path": "src/components/OpenAiChatTools.tsx",
+      "sizeBytes": 12170,
+      "sha256": "ba5da92a02cd15ca93b660a4ea09be8c2d7374972cc3a332fc716c667a221c77"
+    },
+    {
+      "path": "src/components/linux-shadow-ResourceAllocationPanel.tsx",
+      "sizeBytes": 25742,
+      "sha256": "6c19ea4dbcad92a2f2cb4108ddcb9121ddb458f05729f14d3d1faaf1d331d551"
+    },
+    {
+      "path": "src/components/linux-shadow-SmartParkingAndEightBitPanel.tsx",
+      "sizeBytes": 71526,
+      "sha256": "85df56a9f430a853109900aa4798f2ae1e13619aa97f564ff98c1a427ec75ad9"
+    },
+    {
+      "path": "src/components/linux-shadow-SnapshotsLogPanel.tsx",
+      "sizeBytes": 10054,
+      "sha256": "1bd64ffd818f02f0784720931dc99212aaee214b91a16fcf2c9da32fa76cd5db"
+    },
+    {
+      "path": "src/components/linux-shadow-SovereignNexusPanel.tsx",
+      "sizeBytes": 75319,
+      "sha256": "7c5f1fe8df50e78d8dfa3984ab4cc496665135ca3222b379d3d96bbdd1f884d9"
+    },
+    {
+      "path": "src/components/linux-shadow-StateMatrixSigmaPanel.tsx",
+      "sizeBytes": 52669,
+      "sha256": "373375d2b670aa2864fb2ea195fd1ff8ec26cfd950402fe1a368f3107920dbc3"
+    },
+    {
+      "path": "src/components/linux-shadow-StructuralInfinity8dPanel.tsx",
+      "sizeBytes": 41895,
+      "sha256": "3413347c5874e3d687fe721fce001fe4de43e16076b02cec293e05913a68b687"
+    },
+    {
+      "path": "src/components/linux-shadow-SubagentNikolaPanel.tsx",
+      "sizeBytes": 77369,
+      "sha256": "74217ae25657c56cb818b6fe5660d4d69219dbdf493fe6f196711ed57c90d92c"
+    },
+    {
+      "path": "src/components/linux-shadow-UnrealEngineViewport.tsx",
+      "sizeBytes": 35606,
+      "sha256": "b5535d5ede4fb8cb2aff1dbf0cef8ff83395e490489b7ac7b34aad2d515c0bfa"
+    },
+    {
+      "path": "src/components/linux-shadow-VmConsolePanel.tsx",
+      "sizeBytes": 30203,
+      "sha256": "d7e535f97a97aae926fce1459eaa706d1085622607949b7319b47c80313f3ad5"
+    },
+    {
+      "path": "src/components/linux-shadow-WorldRestorationPanel.tsx",
+      "sizeBytes": 16878,
+      "sha256": "b7b539e64fb40ae02de12fcb8b0dfb98fd704cd881072c635ca5fdec33cacd20"
+    },
+    {
+      "path": "src/constants/linux-shadow-mediaAssets.ts",
+      "sizeBytes": 906,
+      "sha256": "577ee7ad1389af44cd8dc3efd3126ff5d33984707097b6c8a72fe4da20377852"
+    },
+    {
+      "path": "src/core/linux-shadow-a97OmegaLiveNeuralEngine.test.ts",
+      "sizeBytes": 2701,
+      "sha256": "51d37b7e21d99cef2d389788ff81aea1ee5a57d1e7c46869a6e3378e61888931"
+    },
+    {
+      "path": "src/core/linux-shadow-a97OmegaLiveNeuralEngine.ts",
+      "sizeBytes": 24679,
+      "sha256": "8da663806ec6240766e5470234e8d4c426bec4be2cc5c8928bd8c941de247c8f"
+    },
+    {
+      "path": "src/core/linux-shadow-a97OmegaNonStatisticalModel.test.ts",
+      "sizeBytes": 9268,
+      "sha256": "72af9a4b12ad840c72c0c9875bbbe5e2a1c107ff60c7444d8fccdbf51d084135"
+    },
+    {
+      "path": "src/core/linux-shadow-a97OmegaNonStatisticalModel.ts",
+      "sizeBytes": 74473,
+      "sha256": "8bb0a2989d4db6c63659d2d82f58a8d1c82af822a41401ca1e856d347482cb3f"
+    },
+    {
+      "path": "src/core/linux-shadow-aegisSecurityAudit.test.ts",
+      "sizeBytes": 7822,
+      "sha256": "3ce12fc4b5ce6c8280ba298bfc5a810b6c49a99452be12b59264cd9cb7e2198b"
+    },
+    {
+      "path": "src/core/linux-shadow-aegisSecurityAudit.ts",
+      "sizeBytes": 33036,
+      "sha256": "1a85c9f1fb08a768c1978930fd6449a9a8ad489c16f2ef5d5ab5dd6c355f5149"
+    },
+    {
+      "path": "src/core/linux-shadow-aegisSecurityAuditDisk.ts",
+      "sizeBytes": 5654,
+      "sha256": "ac3d489acc5eefc8ac39f385922d09836841c869bf1bb7dd5f288a4d3fc989e4"
+    },
+    {
+      "path": "src/core/linux-shadow-alexandriaArchive.test.ts",
+      "sizeBytes": 1441,
+      "sha256": "30a7563b463d09d0563a378f07621bdf8b287b474c9ee62280f16189cc517997"
+    },
+    {
+      "path": "src/core/linux-shadow-alexandriaArchive.ts",
+      "sizeBytes": 9495,
+      "sha256": "b1173385ba1dd5e6f4477d949b2d887706c8ed456f0da747cfaee0585c8b766e"
+    },
+    {
+      "path": "src/core/linux-shadow-asymmetricSphericalPointAi97.test.ts",
+      "sizeBytes": 3918,
+      "sha256": "4eaef0c7bae30855aa1e1b8fa8e89ebb48407c6418cb0bff8fade855f0969f49"
+    },
+    {
+      "path": "src/core/linux-shadow-asymmetricSphericalPointAi97.ts",
+      "sizeBytes": 25653,
+      "sha256": "57511b5a64f6bffb1691ff3c947c8ab414e10a25546ec30a6216064e2a6e15a8"
+    },
+    {
+      "path": "src/core/linux-shadow-chatFreeConversation.test.ts",
+      "sizeBytes": 20798,
+      "sha256": "d435ada5244c855cdf39d67239881ec0ebd1f37df18a9d14a26eaadecc0d8166"
+    },
+    {
+      "path": "src/core/linux-shadow-chatLiveSyncEngine.test.ts",
+      "sizeBytes": 6331,
+      "sha256": "aab9b379c732be23d36f3a7e44608f2a57253b7c686b66f19d2a78d28229789b"
+    },
+    {
+      "path": "src/core/linux-shadow-chatLiveSyncEngine.ts",
+      "sizeBytes": 18850,
+      "sha256": "fad2ec9af02e8f6d281b3248bc14c0594fc2a80ef6108099e517254a1dcdf4c2"
+    },
+    {
+      "path": "src/core/linux-shadow-clientShieldSession.ts",
+      "sizeBytes": 4056,
+      "sha256": "02a9b9336f295b81e885c588987b8aa37f6e27a9512ac0c538da2c321062bc4b"
+    },
+    {
+      "path": "src/core/linux-shadow-codexCliRoutes.ts",
+      "sizeBytes": 6003,
+      "sha256": "893bb9953940d2a67129940c5e96ff179fc1a153ba3aa606a8f51a186a7b0806"
+    },
+    {
+      "path": "src/core/linux-shadow-commandExecutionReport.test.ts",
+      "sizeBytes": 6625,
+      "sha256": "93ea475f327983eebcfe5c8720cf4b342571c44f4db2cce8319703e000713fa6"
+    },
+    {
+      "path": "src/core/linux-shadow-commandExecutionReport.ts",
+      "sizeBytes": 6593,
+      "sha256": "96c5be584e6c472acea69a036c9175aadf52fe66be43781def0277fca98e34cf"
+    },
+    {
+      "path": "src/core/linux-shadow-doubleVpnGuard.test.ts",
+      "sizeBytes": 3161,
+      "sha256": "91586364ddedbc3e104ba3ef59cf9ca0f46d95e59a31d71fb11e3edc79567c7e"
+    },
+    {
+      "path": "src/core/linux-shadow-doubleVpnGuard.ts",
+      "sizeBytes": 7084,
+      "sha256": "907f332c83348da5fabb4bb1a4ca2371e75a4fb50113d92561b07dddd728df4e"
+    },
+    {
+      "path": "src/core/linux-shadow-eightBitArchitecture.test.ts",
+      "sizeBytes": 2563,
+      "sha256": "7b16e325cae24bb224592333b34b08f2db9d0af17ded6983361b0262054e3c49"
+    },
+    {
+      "path": "src/core/linux-shadow-eightBitArchitecture.ts",
+      "sizeBytes": 6290,
+      "sha256": "07bdd021a7c155c6970945c130c876d411f17fcd3c3613d0fd6cfdd81b5447f4"
+    },
+    {
+      "path": "src/core/linux-shadow-emergencyAiContinuity.test.ts",
+      "sizeBytes": 3577,
+      "sha256": "4e6cbb11dc814326f96b6c4c305d0e8658a58d752689232cf2fb1c14ab4baa39"
+    },
+    {
+      "path": "src/core/linux-shadow-emergencyAiContinuity.ts",
+      "sizeBytes": 52115,
+      "sha256": "121eb8bc6cb2691eb70a6e18be615eadf26ac50f054b58251fc9255838adbb7d"
+    },
+    {
+      "path": "src/core/linux-shadow-fleetSolarMap.test.ts",
+      "sizeBytes": 7167,
+      "sha256": "9ca6f396eb6b514e746811a323d1df4e0f66a8812911dfd11f5ee76cd72751a8"
+    },
+    {
+      "path": "src/core/linux-shadow-fleetSolarMap.ts",
+      "sizeBytes": 72452,
+      "sha256": "3b9b635e3a3718f055d2b5204777154ad649a0c69aa8fdd5622237fcbd579c5c"
+    },
+    {
+      "path": "src/core/linux-shadow-fullDimensionalGeometry97.test.ts",
+      "sizeBytes": 5734,
+      "sha256": "81e0ce1ca0d2b7449e4594d075d122b14d082ece90dbb8b355cb9f88873e7662"
+    },
+    {
+      "path": "src/core/linux-shadow-fullDimensionalGeometry97.ts",
+      "sizeBytes": 51709,
+      "sha256": "5082ddcc3761e18e6c36a20fef1f5a13cc1ce236a80c6d2dd96684eae3bcb854"
+    },
+    {
+      "path": "src/core/linux-shadow-generatedUi.test.ts",
+      "sizeBytes": 1315,
+      "sha256": "072becc0b82080631735b78a14605484d9d6b3c009b1d0c6f23a0a857deecb01"
+    },
+    {
+      "path": "src/core/linux-shadow-generatedUi.ts",
+      "sizeBytes": 3980,
+      "sha256": "a3fea21e3ff88cfe7fed137870ba12b60d9efbf1b30e6e3061afbfca8ca3e70e"
+    },
+    {
+      "path": "src/core/linux-shadow-githubRaidMirror.test.ts",
+      "sizeBytes": 26522,
+      "sha256": "ad1ec59334153d1470080c4bdd80ef36feee41dfa80e1b9192749a9449682828"
+    },
+    {
+      "path": "src/core/linux-shadow-githubRaidMirror.ts",
+      "sizeBytes": 16829,
+      "sha256": "199a61dbeb25ca782772b511ec0ab5ee0e9bdfd8378544228355fe61c1009611"
+    },
+    {
+      "path": "src/core/linux-shadow-githubRaidMirrorServer.ts",
+      "sizeBytes": 59613,
+      "sha256": "a7f02f0abc317c4f861b423c272be6e29440186ba10255117f43cf1c1364cc96"
+    },
+    {
+      "path": "src/core/linux-shadow-hamachiSphericalMeshNeural.test.ts",
+      "sizeBytes": 8449,
+      "sha256": "a2f138bd560b48c220a0620cc9fdee641d069a52e3a4c97abdc6c70ca8a04942"
+    },
+    {
+      "path": "src/core/linux-shadow-hamachiSphericalMeshNeural.ts",
+      "sizeBytes": 23762,
+      "sha256": "0aa2bb6f15161999ab31caa24d260dd00396495b3477b07a71b16cc285360551"
+    },
+    {
+      "path": "src/core/linux-shadow-hyperspaceChannel.test.ts",
+      "sizeBytes": 13949,
+      "sha256": "2cc47e23761b415e8b188a96b9b96417c400bf28fe4e75b4be85d8eccb868846"
+    },
+    {
+      "path": "src/core/linux-shadow-hyperspaceChannel.ts",
+      "sizeBytes": 56287,
+      "sha256": "593593efd81fbec1741e2895360e800e594005a0247effb879a3909eb56a6720"
+    },
+    {
+      "path": "src/core/linux-shadow-imageCompression.test.ts",
+      "sizeBytes": 1392,
+      "sha256": "cb19371ed95b86451c28c98c5ffbced3672126983a9f76a338b831e78150a1f0"
+    },
+    {
+      "path": "src/core/linux-shadow-imageCompression.ts",
+      "sizeBytes": 3346,
+      "sha256": "923579ceb4d1166dff47012041d6fffdacba8cb251d36c4fd02354498a84ece0"
+    },
+    {
+      "path": "src/core/linux-shadow-kernelRootExecutor.test.ts",
+      "sizeBytes": 9800,
+      "sha256": "b6e87222eb049631d17166759a4fba9fbaf5bec150452a101d9fccdbf7e6b0ad"
+    },
+    {
+      "path": "src/core/linux-shadow-kernelRootExecutor.ts",
+      "sizeBytes": 8781,
+      "sha256": "3290905ff91aa963f82b81975c4862899cddc61e4eb0b79df9f0168b7a0e67b9"
+    },
+    {
+      "path": "src/core/linux-shadow-linuxVmAutonomyGovernance.test.ts",
+      "sizeBytes": 4213,
+      "sha256": "7be14abf745625b93722203e30945f9d760b18d32fe0f11fae744a629156453b"
+    },
+    {
+      "path": "src/core/linux-shadow-linuxVmAutonomyGovernance.ts",
+      "sizeBytes": 24031,
+      "sha256": "69377a704266a2806c33458c95d0f807027723b758b892b1600e824420d0e1ea"
+    },
+    {
+      "path": "src/core/linux-shadow-linuxVmBackgroundDaemon.test.ts",
+      "sizeBytes": 3151,
+      "sha256": "874281a0c21e21b877e0cd76c864eb01af21463afb9a4ed6949408558817e923"
+    },
+    {
+      "path": "src/core/linux-shadow-linuxVmBackgroundDaemon.ts",
+      "sizeBytes": 11045,
+      "sha256": "1c9ab841fe0b6eef25bb797f54e08dc7a309bddaf98575e5d44afb61d8046697"
+    },
+    {
+      "path": "src/core/linux-shadow-linuxVmRhythmChat.test.ts",
+      "sizeBytes": 9486,
+      "sha256": "58c5dd00b6f6aa96cfbe7ccadb9dcd7c4a039fbc04c10b4124d8496de9c385e0"
+    },
+    {
+      "path": "src/core/linux-shadow-linuxVmRhythmChat.ts",
+      "sizeBytes": 141939,
+      "sha256": "63344445d3b365dfc27550f69b858b2e8c26500e87edef40fa4aad01d7953758"
+    },
+    {
+      "path": "src/core/linux-shadow-localFleetLockdown.test.ts",
+      "sizeBytes": 2870,
+      "sha256": "c5a0a6ac230bdbb12221b5e91a36cdde3a4d40a47daeed0477116500d1db955e"
+    },
+    {
+      "path": "src/core/linux-shadow-localFleetLockdown.ts",
+      "sizeBytes": 9691,
+      "sha256": "2649ec03d5c9176dc92737d76e9d4bb27eafd86c700a914ec16acb6df2bf4993"
+    },
+    {
+      "path": "src/core/linux-shadow-localKnowledgeVault.test.ts",
+      "sizeBytes": 6698,
+      "sha256": "6af5d1e8c0ab59d9b3314f92833814000321f3003f818614c39db3649f588923"
+    },
+    {
+      "path": "src/core/linux-shadow-localKnowledgeVault.ts",
+      "sizeBytes": 13228,
+      "sha256": "a1ad6975a76628cd5d9c9c7d18cdced394a64c47bd5a37a7b3a32631c83282c6"
+    },
+    {
+      "path": "src/core/linux-shadow-localVllmServer.test.ts",
+      "sizeBytes": 6011,
+      "sha256": "e425dca476cc61af529f10351adb51442cb84ba668390e12a27f4642c4702e4c"
+    },
+    {
+      "path": "src/core/linux-shadow-localVllmServer.ts",
+      "sizeBytes": 30594,
+      "sha256": "faf5b18dcdb7e66911bdd00c11719cf2a2f661dcb73d3ccb3451ce5317230ebe"
+    },
+    {
+      "path": "src/core/linux-shadow-lucyInfraNotifications.test.ts",
+      "sizeBytes": 8802,
+      "sha256": "baabb22595bc65ac1234e3e5731d567cf22c8ccb14aca178b8b83e4d322f5075"
+    },
+    {
+      "path": "src/core/linux-shadow-lucyInfraNotifications.ts",
+      "sizeBytes": 26316,
+      "sha256": "3f88b9084188a8827bf1f49cc58c65162a488fcf065b905031e52e28d3c1dbdd"
+    },
+    {
+      "path": "src/core/linux-shadow-mashaNumericalAiSystem.test.ts",
+      "sizeBytes": 5920,
+      "sha256": "ddaefa9aa57264f2415cd73d7e7e883f994d9ea29a99f79c066518c27d003f1e"
+    },
+    {
+      "path": "src/core/linux-shadow-mashaNumericalAiSystem.ts",
+      "sizeBytes": 24512,
+      "sha256": "6c32d0fb79b2224ff7c04ce89c70390967499d18223b85203f9381910abcc75f"
+    },
+    {
+      "path": "src/core/linux-shadow-mateusz1DatabaseHealingEvolution.test.ts",
+      "sizeBytes": 6789,
+      "sha256": "18fd63062f049a3974facd6fd1dfb91408c8cbbbbeac2eac23e00eaa5a57b646"
+    },
+    {
+      "path": "src/core/linux-shadow-mateusz1DatabaseHealingEvolution.ts",
+      "sizeBytes": 83689,
+      "sha256": "038b1e1a7cbeca1332970a68b2f3bbc45f696900075d2f95f3ff46c6171ee366"
+    },
+    {
+      "path": "src/core/linux-shadow-mathFormulaRenderer.test.ts",
+      "sizeBytes": 5687,
+      "sha256": "0293b5f0dd501b6c0319d8afa64a8fdac3a0c66e52444b9c2e42c61e554d8b4c"
+    },
+    {
+      "path": "src/core/linux-shadow-mathFormulaRenderer.ts",
+      "sizeBytes": 30721,
+      "sha256": "09d795c24ff716ec53394a5ff9594bb51ffe3f573de0ae6cf3d27bf8f877c01d"
+    },
+    {
+      "path": "src/core/linux-shadow-matrixTranspositionSystem.test.ts",
+      "sizeBytes": 4529,
+      "sha256": "62d0db782ecc1e9ebfc1d1da7c5f8d4ada3cc09375cf9207a8d7d9704d23f9a7"
+    },
+    {
+      "path": "src/core/linux-shadow-matrixTranspositionSystem.ts",
+      "sizeBytes": 18891,
+      "sha256": "575e38c1d41c06111b908f3ac17ceebc081b964b1be9adff2a5af5e49f512143"
+    },
+    {
+      "path": "src/core/linux-shadow-mitek1AbarkusSystem.test.ts",
+      "sizeBytes": 6745,
+      "sha256": "dec2d02098325ea2c47e76e0fc28c80c767c4d6a5c7a6eb4c6c9cace0f7c88ae"
+    },
+    {
+      "path": "src/core/linux-shadow-mitek1AbarkusSystem.ts",
+      "sizeBytes": 129008,
+      "sha256": "cd3c31d62f3b135086ff828876be99e559f9b547c8448b190681658f28469c0c"
+    },
+    {
+      "path": "src/core/linux-shadow-mitek1NonPositionalSystem.test.ts",
+      "sizeBytes": 6175,
+      "sha256": "373d184f1cce934c8e593a043bf306ff67df0ab20580c5fe29cbd71139ce8922"
+    },
+    {
+      "path": "src/core/linux-shadow-mitek1NonPositionalSystem.ts",
+      "sizeBytes": 56405,
+      "sha256": "0ad95ab3a088e5b1ca2ae113d87a11f4f8e746f07b063c9b1b42028c935d9ff9"
+    },
+    {
+      "path": "src/core/linux-shadow-mitek1SupremeLogicEngine.test.ts",
+      "sizeBytes": 6508,
+      "sha256": "b0c276a4b3bbc511192c09c327b83fabf91f09e9a5a6624ca0e88fd4baace8d0"
+    },
+    {
+      "path": "src/core/linux-shadow-mitek1SupremeLogicEngine.ts",
+      "sizeBytes": 64057,
+      "sha256": "b03d46f7c382b471468e9b954e7d556d701ca55362e0dee39d36a0709dc47107"
+    },
+    {
+      "path": "src/core/linux-shadow-mitekAsaEvolutionEngine.test.ts",
+      "sizeBytes": 23332,
+      "sha256": "7ba45e155c9a905218092154859c2a1c4a72c2e1e7a630a006eed1b98bbd6512"
+    },
+    {
+      "path": "src/core/linux-shadow-mitekAsaEvolutionEngine.ts",
+      "sizeBytes": 190635,
+      "sha256": "e63c49804e2d7d6fda8faf8e6f5b6152242cd8261cf147bba6d05fa601a52ff1"
+    },
+    {
+      "path": "src/core/linux-shadow-nikolaChat.test.ts",
+      "sizeBytes": 54615,
+      "sha256": "440a15f72725490e288ee6232ef20676376c591e97ab37750d54c79c83e40b8d"
+    },
+    {
+      "path": "src/core/linux-shadow-nikolaChat.ts",
+      "sizeBytes": 223772,
+      "sha256": "c88d838f5ee3659a1d2accec72de5a4072b306bf1d98eeeb15e0dab8cb3c5570"
+    },
+    {
+      "path": "src/core/linux-shadow-nikolaProjectSubagent.test.ts",
+      "sizeBytes": 52652,
+      "sha256": "71cc53f43d306bd60ead1a4752c16c2ff687ffa5fa32940faa3fbb56ff9d45c1"
+    },
+    {
+      "path": "src/core/linux-shadow-nikolaProjectSubagent.ts",
+      "sizeBytes": 219592,
+      "sha256": "b4c8b856cc08a2a8145b4414e2537a41732226ce9c6f678e3956608dc868b336"
+    },
+    {
+      "path": "src/core/linux-shadow-offEarthUpgrades.ts",
+      "sizeBytes": 8827,
+      "sha256": "9b6ed04adebf71f647a81236b77c08d46377b23e65a4f268c83aaef08a50f240"
+    },
+    {
+      "path": "src/core/openAiChatMemory.test.ts",
+      "sizeBytes": 948,
+      "sha256": "460ed898b5a5b3a64cc03ffcb792097f18186362606d13e7a89111a099ce6455"
+    },
+    {
+      "path": "src/core/openAiChatMemory.ts",
+      "sizeBytes": 1310,
+      "sha256": "507b40b1232f934143f6feeb174431d698d6ccf0dc8f9e62d7cb2405a420a753"
+    },
+    {
+      "path": "src/core/openAiChatRoutes.test.ts",
+      "sizeBytes": 6654,
+      "sha256": "ce01d1cb6974a3c4cc28a47fecd8c4bb57a050d7eb3f317b9162861b211ada86"
+    },
+    {
+      "path": "src/core/openAiChatRoutes.ts",
+      "sizeBytes": 10459,
+      "sha256": "778eae5e5264c174596cdcf6e6d26933f18db30e41068451b2d4275aa7817883"
+    },
+    {
+      "path": "src/core/linux-shadow-quantumCryptoVault.test.ts",
+      "sizeBytes": 3187,
+      "sha256": "1bf3891d6311d98d2c8f35484cbfacae4c97fa5e291c241abea0be6be56b123b"
+    },
+    {
+      "path": "src/core/linux-shadow-quantumCryptoVault.ts",
+      "sizeBytes": 15779,
+      "sha256": "d75d5ce0e4c06cf85bbcace408e74e1f3a64881bc4e5488f6aaab38050da962e"
+    },
+    {
+      "path": "src/core/linux-shadow-reactiveAlgebraProgramming97.test.ts",
+      "sizeBytes": 3561,
+      "sha256": "864018e0a6972a934d9cd0aaa93b52cff67be8fa4f7f87591d3ea4149af6afe8"
+    },
+    {
+      "path": "src/core/linux-shadow-reactiveAlgebraProgramming97.ts",
+      "sizeBytes": 39424,
+      "sha256": "6fbf2f0bcaa326dbfb43b5fd363e8fad7be231e91e50c073f4969634b0efb7d9"
+    },
+    {
+      "path": "src/core/linux-shadow-realHostTelemetry.ts",
+      "sizeBytes": 2958,
+      "sha256": "e200a1c1a4dbeadab9e2a0b4454a5d21ec6ddd7bc8e7a59caa59f4f2c0225ab0"
+    },
+    {
+      "path": "src/core/linux-shadow-realMcpBridge.test.ts",
+      "sizeBytes": 7473,
+      "sha256": "a15dd50913474233790712da98f8d650675c747918f350655b2c6533ec8e73eb"
+    },
+    {
+      "path": "src/core/linux-shadow-realMcpBridge.ts",
+      "sizeBytes": 22854,
+      "sha256": "7299771a8bd2fafa342255fb4566fac0bec7ac99a55c23c1d466aef2ba1abfad"
+    },
+    {
+      "path": "src/core/linux-shadow-resourceAllocator.test.ts",
+      "sizeBytes": 5109,
+      "sha256": "e82ed8913c7b4bd8ec7cc45d95fbcce827360e21b3bd528e042e9b2c47126378"
+    },
+    {
+      "path": "src/core/linux-shadow-resourceAllocator.ts",
+      "sizeBytes": 25288,
+      "sha256": "42dd81c41974ef3cbeaf81dcad79161902e99a13a996685c471fb87ef88cb28b"
+    },
+    {
+      "path": "src/core/linux-shadow-securityHardening.ts",
+      "sizeBytes": 27782,
+      "sha256": "1ede1a147150d2ca08b3710c492e102ff5b557734f5ebe346bea53d8c516ebbc"
+    },
+    {
+      "path": "src/core/linux-shadow-serverChatMerge.test.ts",
+      "sizeBytes": 6783,
+      "sha256": "58082230736ca586b667d9c8c7570bab6e7bc71a8456257caa278e295aeccb36"
+    },
+    {
+      "path": "src/core/linux-shadow-serverChatMerge.ts",
+      "sizeBytes": 7217,
+      "sha256": "0d033e7b5e59183558dd1092564b502ef37e526ff5a7e5289220e7887136e11b"
+    },
+    {
+      "path": "src/core/linux-shadow-serverSecurity.test.ts",
+      "sizeBytes": 9645,
+      "sha256": "5e756ff4b4d035768d701dcb88000509cfa5892904cc47f53a719a87b779b499"
+    },
+    {
+      "path": "src/core/linux-shadow-serverSecurity.ts",
+      "sizeBytes": 4557,
+      "sha256": "473a7826a40725726a01a41e55265a6cf508cd9239e03fe6e53b0cfbcbed7508"
+    },
+    {
+      "path": "src/core/linux-shadow-shadowConversation.test.ts",
+      "sizeBytes": 884,
+      "sha256": "28612fe4692ef6b83f13d4901a8e49046f20407d2297720903bf9f2fca6c6642"
+    },
+    {
+      "path": "src/core/linux-shadow-shadowConversation.ts",
+      "sizeBytes": 587,
+      "sha256": "7bde916e2fb4db1ab68a6908549db80b4661aa3b6b3d07d6afdd099151179c98"
+    },
+    {
+      "path": "src/core/linux-shadow-shadowKernelMetadata.ts",
+      "sizeBytes": 7281,
+      "sha256": "b328165f576432143730a6024171f2b368aeecbcd94a828390c961e81760d13f"
+    },
+    {
+      "path": "src/core/linux-shadow-shadowKernelOmega.test.ts",
+      "sizeBytes": 11725,
+      "sha256": "97325fcbe12433e8aea1696dbc77000ce2f0f69ddf4058af030ad0f5b8c7cd05"
+    },
+    {
+      "path": "src/core/linux-shadow-shadowKernelOmega.ts",
+      "sizeBytes": 59763,
+      "sha256": "a211578f43ef567666756f9f00a6f156cf8f917944343b871426ef0ddce72239"
+    },
+    {
+      "path": "src/core/linux-shadow-smartParkingAllocator.test.ts",
+      "sizeBytes": 4150,
+      "sha256": "7e3ff10755dde37b4b3e8284a3fc39781cbe3699f0a2722a0f3e2f1ec099960d"
+    },
+    {
+      "path": "src/core/linux-shadow-smartParkingAllocator.ts",
+      "sizeBytes": 17119,
+      "sha256": "227beddb253e24a609be4ba7545ecf1151c79db752a492d541f46c0ce9317fa9"
+    },
+    {
+      "path": "src/core/linux-shadow-sovereignUnifiedNexus.test.ts",
+      "sizeBytes": 5548,
+      "sha256": "a4174294eaee7c972a226b69e2ae133f28bac80b63846cd694c2b691f7aa0b1f"
+    },
+    {
+      "path": "src/core/linux-shadow-sovereignUnifiedNexus.ts",
+      "sizeBytes": 25169,
+      "sha256": "5484f5e5f7a370461b9dfd252001c14f54926be3c252f61c4e11eaac4d650d95"
+    },
+    {
+      "path": "src/core/linux-shadow-sphericalStep0NeuralEngine.test.ts",
+      "sizeBytes": 5257,
+      "sha256": "65f6106f3834fee5b8bd900a1222d674967f30fd3c60fd345660872229fa767f"
+    },
+    {
+      "path": "src/core/linux-shadow-sphericalStep0NeuralEngine.ts",
+      "sizeBytes": 16102,
+      "sha256": "7a7ef7de4614e815dd6fef25eeb306d3a7b241e6debc2cbd9f8fe301c8f0983e"
+    },
+    {
+      "path": "src/core/linux-shadow-spontaneousChatEngine.test.ts",
+      "sizeBytes": 6739,
+      "sha256": "5f31be6940f99f8b55e9276286b6ba311ff21e15ae7f3f7435b049ba68d70afc"
+    },
+    {
+      "path": "src/core/linux-shadow-spontaneousChatEngine.ts",
+      "sizeBytes": 29175,
+      "sha256": "7311c225a6c33d77106499d02709186a62578bc04cc0800c3e6f1e07ab69ff41"
+    },
+    {
+      "path": "src/core/linux-shadow-stateMatrixSigmaEngine.test.ts",
+      "sizeBytes": 6559,
+      "sha256": "e6ddca18bc6bba41bfabf470cac4f28f046f3ad1cc721db61fcf14c0b1a38e71"
+    },
+    {
+      "path": "src/core/linux-shadow-stateMatrixSigmaEngine.ts",
+      "sizeBytes": 29889,
+      "sha256": "ad4dd005d56540cacbb0e586d66bd910be879be70c414ecc9af1ab9a39bd2d92"
+    },
+    {
+      "path": "src/core/linux-shadow-structuralInfinity8dAi.test.ts",
+      "sizeBytes": 6909,
+      "sha256": "27df03db74e00af565abc350ad5494b8030382a7a5bc6b039ee62cd1cec38f54"
+    },
+    {
+      "path": "src/core/linux-shadow-structuralInfinity8dAi.ts",
+      "sizeBytes": 34084,
+      "sha256": "d56ed86a3ea92a0c3808e601677c6cf29420677bb85c1ba28be7e7a3e77a095a"
+    },
+    {
+      "path": "src/core/linux-shadow-subagentToolGating.ts",
+      "sizeBytes": 8068,
+      "sha256": "4f52645e0bb756386327cbd5e0d569d07706f21e2c8dc6a6618f4f41dc4c2945"
+    },
+    {
+      "path": "src/core/linux-shadow-systemMigration.test.ts",
+      "sizeBytes": 3166,
+      "sha256": "c6d8573b93ca382085330d10b7a73be623b32d2e344991aae6ab0525b79ce4d0"
+    },
+    {
+      "path": "src/core/linux-shadow-systemMigration.ts",
+      "sizeBytes": 8852,
+      "sha256": "9f60584a93b4261346a65698b2983f15dfe5e7b292bce3a12d145c64f288c823"
+    },
+    {
+      "path": "src/core/linux-shadow-universalRhythmicsEngine.test.ts",
+      "sizeBytes": 3692,
+      "sha256": "eb784a5a3feb3b5df639d5560bd9894c2b9cf5cbf248941b0adab0845b5a51cd"
+    },
+    {
+      "path": "src/core/linux-shadow-universalRhythmicsEngine.ts",
+      "sizeBytes": 20122,
+      "sha256": "81930003ac7e06170af02d54bdc4b3ee2b6354d913b38c7e715c8f8ae54f2902"
+    },
+    {
+      "path": "src/core/linux-shadow-viewportSizing.test.ts",
+      "sizeBytes": 1443,
+      "sha256": "610875d412656ece21b0793d8ec95810569c5466ab9f3820426ae676480eb15c"
+    },
+    {
+      "path": "src/core/linux-shadow-viewportSizing.ts",
+      "sizeBytes": 1199,
+      "sha256": "c44b162ed1040d1758d497cecec5e911bd58b636d95c7d5b166092408fbe069d"
+    },
+    {
+      "path": "src/core/linux-shadow-vllmHybrid.test.ts",
+      "sizeBytes": 9478,
+      "sha256": "6fb417874ff6654b9e3b9432a73868fc3d36d864b7516cb9a3cff6a4b7a93704"
+    },
+    {
+      "path": "src/core/linux-shadow-vllmHybrid.ts",
+      "sizeBytes": 36169,
+      "sha256": "b53fbd91783aba3f8de48ff4325c6877557414b8ed42aa3b12675b9ff906827a"
+    },
+    {
+      "path": "src/core/linux-shadow-vmEngine.test.ts",
+      "sizeBytes": 7958,
+      "sha256": "b3d0305b528f6468d76c5ab4c9dd3dc26189076adc0294ea5c7a3753c8372957"
+    },
+    {
+      "path": "src/core/linux-shadow-vmEngine.ts",
+      "sizeBytes": 57215,
+      "sha256": "39b1a28ff509e83f9a13de702861953ad47043e7dad6b77369b5b73a3e1fce2a"
+    },
+    {
+      "path": "src/core/linux-shadow-worldRestoration.test.ts",
+      "sizeBytes": 3329,
+      "sha256": "fe18ab28b79872adba08e82dbb1dba59dee6fa5996e29688db7fc04dfc2d006f"
+    },
+    {
+      "path": "src/core/linux-shadow-worldRestoration.ts",
+      "sizeBytes": 17138,
+      "sha256": "b20669fc65f487686c311cf383bb01fb4e6a0e0c044fa642a30842ae7693fa87"
+    },
+    {
+      "path": "src/core/linux-shadow-worldTimeService.ts",
+      "sizeBytes": 15579,
+      "sha256": "fc2e25beb5751ec7459040a8ae5e5657cc139acb7cf37cba4e11d030d4cc8944"
+    },
+    {
+      "path": "src/hooks/linux-shadow-useLiveTransmission.ts",
+      "sizeBytes": 132884,
+      "sha256": "e042a062c042d9ea8831b39c628267668978f8e9661d0bb827d421ef37178a50"
+    },
+    {
+      "path": "src/linux-shadow-index.css",
+      "sizeBytes": 6272,
+      "sha256": "081992a004ea3822ae0201bd3d64ce2521245a991b3a7175d5b6db808e4a8b5d"
+    },
+    {
+      "path": "src/linux-shadow-main.tsx",
+      "sizeBytes": 345,
+      "sha256": "d74a8f8ff3f6868186fbe43f8784a15a3c58f5b5bc551fdd7bb2ad88c7aa8ff0"
+    },
+    {
+      "path": "src/types/linux-shadow-novnc.d.ts",
+      "sizeBytes": 554,
+      "sha256": "37a29ba61373f642d6e07fa6269b4f47ad1b39be6c1c1a5b0f34fac78ed7e402"
+    },
+    {
+      "path": "src/types/linux-shadow-transmission.ts",
+      "sizeBytes": 109131,
+      "sha256": "a6b1c87e0f186458554253828b16d7a10d1155550a3914452d6e8608f41e3419"
+    },
+    {
+      "path": "tsconfig.json",
+      "sizeBytes": 529,
+      "sha256": "2a53266288ef099667bf230fa1dc81f531716f37f5c9d7ff9d9a2f2be2b6316a"
+    },
+    {
+      "path": "vite.config.ts",
+      "sizeBytes": 2595,
+      "sha256": "a52ad2ea1356af1ce2236b8ceabfac5d7b8bece83f37f4c18ced3c67407008c8"
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
-  "name": "shadow-si-v2",
+  "name": "linux-shadow-si-vm",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
+    "dev": "tsx linux-shadow-server.ts",
     "build": "vite build",
-    "start": "tsx server.ts",
+    "start": "tsx linux-shadow-server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "test": "NODE_ENV=test SHADOW_ROOT_TEST_MODE=true node --import tsx --test src/core/*.test.ts",

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "shadow-si-v2",
+      "name": "linux-shadow-si-vm",
       "dependencies": {
         "@google/genai": "^3.7.0",
         "@novnc/novnc": "^1.7.0",

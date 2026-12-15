@@ -1,4 +1,4 @@
-# orbital_station — Klient Transmisji na Żywo (`Linux_Shadow_SI_VM`)
+# Linux Shadow SI VM — klient transmisji na żywo
 
 Klient transmisji na żywo z serwerem WebSocket (`/ws/live-transmission`) i wsparciem mostka noVNC / RFB dla maszyny wirtualnej `Linux_Shadow_SI_VM` w węźle `orbital_station`.
 
