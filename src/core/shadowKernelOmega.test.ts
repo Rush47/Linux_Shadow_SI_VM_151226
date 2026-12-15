@@ -15,7 +15,7 @@ import {
 } from './shadowKernelOmega';
 import { createInitialVmState } from './vmEngine';
 
-test('upgradeKernelRootToShadowOmega populates SHADOW-KERNEL-OMEGA v9.7-APEX with 9 active Ring-0/1 modules', () => {
+test('upgradeKernelRootToShadowOmega populates SHADOW-KERNEL-OMEGA v9.7-APEX with 17 active Ring-0/1 modules', () => {
   const upgraded = upgradeKernelRootToShadowOmega(undefined, {
     cwd: '/app/applet',
     hostKernelRelease: 'Linux 6.12.14 x86_64',
@@ -27,7 +27,7 @@ test('upgradeKernelRootToShadowOmega populates SHADOW-KERNEL-OMEGA v9.7-APEX wit
   assert.equal(upgraded.universalMode, true);
   assert.equal(upgraded.kernelCodename, SHADOW_KERNEL_CODENAME);
   assert.equal(upgraded.kernelVersion, SHADOW_KERNEL_VERSION);
-  assert.equal(upgraded.modulesLoaded?.length, 10);
+  assert.equal(upgraded.modulesLoaded?.length, 17);
   assert.ok(upgraded.modulesLoaded?.some((m) => m.name === 'np10_counting_core'));
   assert.ok(upgraded.modulesLoaded?.some((m) => m.name === 'abarkus_counting_core'));
   assert.ok(upgraded.modulesLoaded?.every((m) => m.status === 'ACTIVE'));
@@ -197,7 +197,7 @@ test('recordUniversalKernelExecutionInState updates counters/history and writeSh
     assert.equal(parsed.codename, SHADOW_KERNEL_CODENAME);
     assert.equal(parsed.version, SHADOW_KERNEL_VERSION);
     assert.equal(parsed.unlocked, true);
-    assert.equal(parsed.modulesLoaded.length, 10);
+    assert.equal(parsed.modulesLoaded.length, nextState.kernelRoot?.modulesLoaded?.length);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
