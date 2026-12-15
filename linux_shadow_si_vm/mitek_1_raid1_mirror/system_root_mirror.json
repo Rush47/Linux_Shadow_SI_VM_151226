@@ -21,8 +21,8 @@
     "device": "/dev/nvme1n1p1 -> /dev/md0 [Leg 1]"
   },
   "githubProjectMirror": {
-    "owner": "u6930438163-code",
-    "repoName": "Project_linux_client",
+    "owner": "Rush47",
+    "repoName": "Linux_Shadow_SI_VM_151226",
     "branch": "main",
     "syncMode": "bidirectional"
   },
