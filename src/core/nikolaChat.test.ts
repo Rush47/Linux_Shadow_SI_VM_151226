@@ -56,7 +56,7 @@ describe('Nikola Interactive Chat Engine (root commands + orbital_station vLLM S
     assert.ok(termWidget && termWidget.kind === 'terminal');
     assert.equal(termWidget.executedAs, 'root');
     assert.equal(termWidget.command, 'uname -a');
-    assert.ok(termWidget.lines.some((l) => l.text.includes('6.12.14-ai-studio-local')));
+    assert.ok(termWidget.lines.some((l) => l.text.includes(state.endpoint.kernelVersion)));
 
     const forcedRes = await processNikolaChatMessage(
       res.state,
@@ -633,7 +633,7 @@ describe('Nikola Interactive Chat Engine (root commands + orbital_station vLLM S
     if (!turn2.ok) return;
     assert.equal(turn2.replyMessage.aiIdentity, 'linux_shadow_si_vm');
     assert.ok(turn2.replyMessage.content.includes('A97-Omega-Relational-Resonance-V8'));
-    assert.ok(turn2.replyMessage.content.includes('6.12.14'));
+    assert.ok(turn2.replyMessage.content.includes(turn1.state.endpoint.kernelVersion));
     assert.ok(!turn2.replyMessage.content.includes('Krótki żart z naszej stacji'));
     assert.equal(turn2.replyMessage.widgets.length, 0);
 
