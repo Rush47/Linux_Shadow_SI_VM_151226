@@ -1,101 +1,26 @@
 import type { NikolaChatMessage } from '../types/transmission.ts';
 
-function isTrustedRemoteOriginHost(
-  hostname: string,
-  expectedHostNames?: Set<string>
-): boolean {
-  const lower = hostname.toLowerCase();
-  if (lower.endsWith('.run.app')) {
-    if (lower.startsWith('ais-dev-') || lower.startsWith('ais-pre-')) {
-      return true;
-    }
-    return Boolean(expectedHostNames && expectedHostNames.has(lower));
-  }
-  return (
-    lower.endsWith('.google.com') ||
-    lower.endsWith('.usercontent.goog') ||
-    lower.endsWith('.googleusercontent.com') ||
-    lower === 'aistudio.google.com'
-  );
-}
-
+/** Origin checks supplement authentication; never grant credentials. */
 export function isTrustedLocalWebSocketOrigin(
-  origin: string,
-  host: string | undefined,
-  port: number,
-  forwardedHost?: string | string[]
+  origin: string, host: string | undefined, port: number, forwardedHost?: string | string[]
 ): boolean {
-  if (!origin || !host) {
-    return false;
-  }
-
-  let originUrl: URL;
+  if (!origin || !host) return false;
   try {
-    originUrl = new URL(origin);
-  } catch {
-    return false;
-  }
-
-  const originProtocol = originUrl.protocol;
-  if (originProtocol !== 'http:' && originProtocol !== 'https:') {
-    return false;
-  }
-
-  const originHostname = originUrl.hostname.toLowerCase();
-  const originHost = originUrl.host.toLowerCase();
-
-  // 1. Local loopback dev environment & Cloud Run / AI Studio reverse-proxy loopback forwarding
-  const localHosts = new Set([
-    `localhost:${port}`,
-    `127.0.0.1:${port}`,
-    `0.0.0.0:${port}`,
-    'localhost',
-    '127.0.0.1',
-    '0.0.0.0',
-  ]);
-
-  const cleanHostHeader = host.toLowerCase().trim();
-  const cleanHostName = cleanHostHeader.split(':')[0];
-  const rawForwarded = Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost;
-  const cleanForwardedHost = rawForwarded?.split(',')[0]?.trim().toLowerCase().split(':')[0] ?? '';
-  const expectedRemoteHostNames = new Set<string>(
-    [cleanHostName, cleanForwardedHost].filter((v) => v.length > 0 && !localHosts.has(v))
-  );
-
-  if (localHosts.has(cleanHostHeader)) {
-    if (
-      origin === `http://${cleanHostHeader}` ||
-      origin === `https://${cleanHostHeader}` ||
-      origin === `http://localhost:${port}` ||
-      origin === `http://127.0.0.1:${port}`
-    ) {
-      return true;
-    }
-    if (
-      originProtocol === 'https:' &&
-      isTrustedRemoteOriginHost(originHostname, expectedRemoteHostNames)
-    ) {
-      return true;
+    const url = new URL(origin);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) return false;
+    const target = host.trim().toLowerCase();
+    const local = new Set(['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].flatMap(h => [h, `${h}:${port}`]));
+    if (local.has(target) && local.has(url.host) && (url.host === target || url.port === String(port))) return true;
+    if (url.protocol !== 'https:') return false;
+    const explicit = (process.env.SHADOW_ALLOWED_ORIGINS ?? '').split(',').map(v => v.trim()).filter(Boolean);
+    if (explicit.includes(url.origin)) return true;
+    if (url.host === target && !local.has(target)) return true;
+    if (process.env.SHADOW_TRUST_PROXY === 'loopback') {
+      const forwarded = Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost;
+      return Boolean(forwarded && !forwarded.includes(',') && url.host === forwarded.trim().toLowerCase());
     }
     return false;
-  }
-
-  // 2. Cloud Run container ingress and AI Studio preview domains
-  const isTrustedTargetHost =
-    cleanHostName.endsWith('.run.app') ||
-    isTrustedRemoteOriginHost(cleanHostName, expectedRemoteHostNames) ||
-    (cleanForwardedHost.length > 0 &&
-      (cleanForwardedHost.endsWith('.run.app') ||
-        isTrustedRemoteOriginHost(cleanForwardedHost, expectedRemoteHostNames)));
-
-  if (isTrustedTargetHost) {
-    return (
-      originHost === cleanHostHeader ||
-      isTrustedRemoteOriginHost(originHostname, expectedRemoteHostNames)
-    );
-  }
-
-  return false;
+  } catch { return false; }
 }
 
 export function sanitizeServerChatHistory(
