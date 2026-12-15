@@ -1,6 +1,6 @@
 # Linux_Shadow — panel operatora
 
-Aktualna gałąź `main` zawiera panel WWW do konfiguracji **polityki Double VPN** oraz konsolę ROOT z raportami dla dedykowanego wykonawcy VM. To aplikacja React + TypeScript z backendem Node.js/Express i Vite; nie jest to obraz ISO, pełny system Linux, rzeczywisty klient WireGuard ani maszyna wirtualna.
+Aktualna gałąź `main` zawiera panel WWW do konfiguracji **polityki Double VPN** oraz konsolę ROOT z raportami dla dedykowanego wykonawcy VM. To aplikacja React + TypeScript z backendem Node.js/Express 5 i Vite; nie jest to obraz ISO, pełny system Linux, rzeczywisty klient WireGuard ani maszyna wirtualna.
 
 > **Zakres:** obecna wersja obejmuje Double VPN i konsolę ROOT z zewnętrznym wykonawcą. Czat AI, MCP, agenci, modele AI, RAID i wewnętrzny silnik synchronizacji GitHub nie są dostępne w aktualnym `main`. Pełną wcześniejszą wersję zachowano osobno na [linux-shadow-branding](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/tree/linux-shadow-branding). Nie scalaj tej gałęzi automatycznie z aktualnym panelem.
 
