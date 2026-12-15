@@ -318,7 +318,7 @@ export function collectTrackedWorkspaceFiles(workspaceRoot: string): {
     const full = path.join(baseDir, cleanRel);
     try {
       const safe = resolveSafeProjectPath(baseDir, cleanRel);
-      if (!safe.ok) return;
+      if (!safe.ok && cleanRel !== '.env.example') return;
       const stat = fs.lstatSync(full);
       if (!stat.isFile() || stat.isSymbolicLink()) return;
       if (stat.size > 1200 * 1024) return;
