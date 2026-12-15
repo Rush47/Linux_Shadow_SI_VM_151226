@@ -2136,7 +2136,7 @@ function syncDeployedManifestsFromDisk(
       enabled: true,
       owner: normalizeGithubOwner(existingGh.owner || ghEnv.ownerEnv || DEFAULT_GITHUB_OWNER),
       repoName: DEFAULT_GITHUB_REPO_NAME,
-      branch: existingGh.branch || ghEnv.branchEnv || 'main',
+      branch: DEFAULT_GITHUB_BRANCH,
       remoteUrl: `https://github.com/${normalizeGithubOwner(existingGh.owner || ghEnv.ownerEnv || DEFAULT_GITHUB_OWNER)}/${DEFAULT_GITHUB_REPO_NAME}.git`,
       syncMode: 'bidirectional',
       autoSyncOnSystemSync: true,
@@ -2889,6 +2889,7 @@ function loadInitialState(): VmTransmissionState {
                   parsed.githubSync.owner || ghEnv.ownerEnv || DEFAULT_GITHUB_OWNER
                 ),
                 repoName: DEFAULT_GITHUB_REPO_NAME,
+                branch: DEFAULT_GITHUB_BRANCH,
                 remoteUrl: `https://github.com/${normalizeGithubOwner(parsed.githubSync.owner || ghEnv.ownerEnv || DEFAULT_GITHUB_OWNER)}/${DEFAULT_GITHUB_REPO_NAME}.git`,
                 syncMode: 'bidirectional',
                 autoSyncOnSystemSync: true,
@@ -4956,6 +4957,12 @@ async function startServer(): Promise<void> {
       res.status(401).json({ ok: false, error: 'Nieprawidłowy podpis HMAC webhooka GitHub.' });
       return;
     }
+    if (req.header('x-github-event') !== 'push' ||
+        String(req.body?.repository?.full_name ?? '').toLowerCase() !== `${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO_NAME}`.toLowerCase() ||
+        req.body?.ref !== `refs/heads/${DEFAULT_GITHUB_BRANCH}` || req.body?.deleted === true) {
+      res.status(204).end();
+      return;
+    }
     const startClearEpoch = chatClearEpoch;
     const result = await syncGithubProjectLinuxClientBidirectional(vmState, {
       workspaceRoot: process.cwd(),
@@ -6292,7 +6299,7 @@ async function startServer(): Promise<void> {
         executedImmediateGithubSync = true;
         liveSynced = true;
         const ghLine = ghRes.ok
-          ? `✓ **GitHub Pull⇄Push (${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO_NAME}@${DEFAULT_GITHUB_BRANCH}):** pobrano **${ghRes.pulledFiles}**, wypchnięto **${ghRes.pushedFiles}**, konflikty **${ghRes.conflictFiles}**, potwierdzone zdalne HEAD SHA: \`${ghRes.confirmedRemoteSha ?? ghRes.headSha ?? 'brak'}\` (auto-sync co 60s + na żywo AKTYWNY).`
+          ? `✓ **GitHub Pull⇄Push (${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO_NAME}@${DEFAULT_GITHUB_BRANCH}):** pobrano **${ghRes.pulledFiles}**, wypchnięto **${ghRes.pushedFiles}**, konflikty **${ghRes.conflictFiles}**, potwierdzone zdalne HEAD SHA: \`${ghRes.confirmedRemoteSha ?? ghRes.headSha ?? 'brak'}\` (auto-sync co 15s + na żywo AKTYWNY).`
           : `⚠️ **GitHub Sync (${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO_NAME}@${DEFAULT_GITHUB_BRANCH}):** ${ghRes.error ?? ghRes.logMessage ?? 'Synchronizacja zdalna oczekująca/nieudana'} (auto-sync lokalny i ponowienie w tle aktywne).`;
         if (!finalReplyMessage.content.includes('potwierdzone zdalne HEAD SHA')) {
           finalReplyMessage = {
@@ -13749,7 +13756,7 @@ export function injectQuery(url) {
     }
   }, 25_000);
 
-  // Autonomous 24/7 bidirectional GitHub sync for Project_linux_client (every 60s + live debounced triggers + boot)
+  // Autonomous 24/7 bidirectional GitHub sync for Linux_Shadow_SI_VM_151226 (every 15s + live debounced triggers + boot)
   let pendingGithubSyncPromise: Promise<{
     ok: boolean;
     executed: boolean;
@@ -13947,15 +13954,12 @@ export function injectQuery(url) {
     }, delayMs);
   };
 
-  // Avoid periodic idle GitHub sync writes/git spawns that churn workspace files while the app is open.
-  // Manual sync (/api/system/sync, /api/github/sync) and debounced post-action scheduleLiveGithubAutoSync remain active.
-  let lastPeriodicGithubCheckActivityMs = lastUserChatActivityMs;
+  // Check for remote HEAD and local changes even when no operator is active.
+  // Existing lock, checksum and debounce prevent duplicate Git writes.
   setInterval(() => {
     if (vmState.localLockdown?.active || !vmState.githubSync?.enabled) return;
-    if (lastUserChatActivityMs <= lastPeriodicGithubCheckActivityMs) return;
-    lastPeriodicGithubCheckActivityMs = lastUserChatActivityMs;
-    void runAutonomousGithubProjectLinuxClientSync('Linux_Shadow_SI_VM · auto', false);
-  }, 900_000);
+    void runAutonomousGithubProjectLinuxClientSync('Linux_Shadow_SI_VM · live', false);
+  }, 15_000);
 
   // Real filesystem watcher on data/: if an operator drops a new local DB/file (e.g. svl-364),
   // Nikola can proactively speak up first with factual metadata (never fabricating absent files).
