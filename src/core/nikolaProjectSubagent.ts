@@ -29,6 +29,7 @@ import { pollLucyFlagshipInfrastructure } from './lucyInfraNotifications';
 import { readRealHostTelemetry } from './realHostTelemetry';
 import {
   executeRealKernelRootCommand,
+  buildSanitizedKernelEnv,
   isCatastrophicKernelCommand,
 } from './kernelRootExecutor';
 import { synchronizeSystemState, unlockSystemAndKernel } from './vmEngine';
@@ -766,9 +767,16 @@ async function runAllowlistedCommand(
   };
 
   const spec = binMap[command];
+  if (command !== 'git_status' && command !== 'git_log') {
+    // All command and argument values here are fixed by binMap, not user input.
+    const result = await executeRealKernelRootCommand([spec.file, ...spec.args].join(' '), { workspaceRoot, cwd: workspaceRoot });
+    return { ok: result.ok, exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr,
+      summary: `${command}: exit ${result.exitCode}` };
+  }
   try {
-    const { stdout, stderr } = await execFileAsync(spec.file, spec.args, {
+    const { stdout, stderr } = await execFileAsync('/usr/bin/git', ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '--no-pager', ...spec.args], {
       cwd: workspaceRoot,
+      env: buildSanitizedKernelEnv(workspaceRoot),
       timeout: CMD_TIMEOUT_MS,
       maxBuffer: 1024 * 1024,
       shell: false,
