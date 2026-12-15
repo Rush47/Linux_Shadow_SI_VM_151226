@@ -22,6 +22,7 @@ export async function ensureOperatorShieldSession(
   adminToken?: string
 ): Promise<ShieldSessionState | null> {
   if (getOperatorShieldSession()) return getOperatorShieldSession();
+  if (!adminToken?.trim()) return null;
   if (inflightSessionPromise) return inflightSessionPromise;
   inflightSessionPromise = fetch('/api/security/shield/session', {
     method: 'POST',

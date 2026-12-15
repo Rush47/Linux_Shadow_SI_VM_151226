@@ -13,12 +13,12 @@ Instrukcja dotyczy aktualnej wersji **Double VPN** z gałęzi `main`. Stan dokum
 
 ## 2. Konfiguracja środowiska
 
-Przejdź do Settings → Secrets i ustaw `SHADOW_ADMIN_TOKEN` na silną losową wartość. Zapisz/Apply changes. Nie wpisuj sekretu w prompt, frontend, pliki śledzone przez Git ani zmienne `VITE_*`.
+Przejdź do Settings → Secrets i ustaw `SVL_TOKEN_OPERATOR` na silną losową wartość wygenerowaną w prywatnym terminalu lokalnym przez `npm run token:operator -- --generate` (po instalacji zależności). Zapisz/Apply changes. Nie wpisuj sekretu w prompt, frontend, pliki śledzone przez Git ani zmienne `VITE_*`.
 
 Backend używa:
 - `PORT`: port przydzielony przez środowisko; domyślnie 3000.
 - `HOST`: domyślnie `127.0.0.1`. Zmiana na `0.0.0.0` może być potrzebna do komunikacji z wewnętrznym proxy platformy, ale tylko w zweryfikowanym, odizolowanym środowisku bez publicznego dostępu.
-- `SHADOW_ADMIN_TOKEN`: wymagany operacyjnie. Nie pozostawiaj pustego, ponieważ obecna implementacja wtedy nie weryfikuje poświadczenia.
+- `SVL_TOKEN_OPERATOR`: zalecany dla AI Studio jako prywatny sekret. Jeśli pusty, serwer generuje prywatny token na dysku hosta, nie otwiera dostępu bez logowania. Nie odczytuj tokena poprzez logi AI Studio.
 - `SHADOW_INTERNAL_CIDRS`: dokładna lista zaufanych podsieci IPv4, jeśli środowisko wymaga połączenia z wewnętrznego proxy. Nie używaj `0.0.0.0/0`. Adresy IPv6 inne niż loopback nie są obsługiwane przez aktualny parser CIDR.
 
 Nie potrzeba klucza Gemini, OpenAI ani GitHub PAT do działania aktualnego panelu. Integracja repozytorium w AI Studio korzysta z osobnej autoryzacji GitHub.
@@ -49,7 +49,7 @@ tworzenia nowej aplikacji ani przywracania usuniętych modułów. Zachowaj
 standardowe pliki konfiguracyjne i prefiks Linux_Shadow_ w plikach własnych.
 Zainstaluj zależności z lockfile, sprawdź lint, testy i build, uruchom
 Linux_Shadow_server.ts przez npm start z portem środowiska. Sekret
-SHADOW_ADMIN_TOKEN ma pochodzić wyłącznie z Settings > Secrets. Nigdy nie
+SVL_TOKEN_OPERATOR ma pochodzić wyłącznie z Settings > Secrets. Nigdy nie
 wyświetlaj sekretów. Nie wyłączaj ograniczenia sieci wewnętrznej,
 uwierzytelniania, CSP, ani nie ustawiaj 0.0.0.0/0. Jeśli podgląd jest
 zablokowany, podaj rzeczywistą przyczynę z logów i zakończ bez osłabiania
@@ -74,7 +74,7 @@ W Settings → GitHub sprawdź konto, repozytorium oraz gałąź. Wbudowana inte
 | Biały podgląd | logi procesu, build, port, CSP iframe, host proxy |
 | 403 | poświadczenie lub adres sieciowy; nie omijaj kontroli |
 | 410 | wywołano wyłączone API; w main nie ma MCP ani czatu |
-| 401 podczas logowania | wartość SHADOW_ADMIN_TOKEN w środowisku serwera |
+| 401 podczas logowania | wartość SVL_TOKEN_OPERATOR w środowisku serwera |
 | Nieaktualny kod | aktualna gałąź, commit, import i stan synchronizacji |
 | VPN pokazuje aktywny | to stan polityki aplikacji, nie pomiar hosta |
 

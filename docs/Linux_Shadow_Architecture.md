@@ -23,12 +23,12 @@ Przepływ: przeglądarka → kontrola adresu źródłowego → API Express → s
 | Metoda i ścieżka | Funkcja |
 |---|---|
 | GET /api/health | informacja o działaniu serwera |
-| POST /api/security/shield/session | tworzy sesję (godzina); przy skonfigurowanym sekrecie wymaga Bearer token lub x-admin-token |
-| GET /api/state | odczyt stanu, przy skonfigurowanym sekrecie wymaga sesji |
-| POST /api/vm/double-vpn | aktualizacja polityki, przy skonfigurowanym sekrecie wymaga sesji |
+| POST /api/security/shield/session | tworzy sesję (godzina); wymaga Bearer token lub x-admin-token |
+| GET /api/state | odczyt stanu, wymaga sesji |
+| POST /api/vm/double-vpn | aktualizacja polityki, wymaga sesji |
 | pozostałe /api i /v1 | HTTP 410, wyłączone |
 
-Sesja przekazywana jest w `X-Shadow-Session` (lub Bearer token sesji). Błędne poświadczenie przy logowaniu: 401. Brak uprawnień lub dozwolonego adresu: 403. Nieprawidłowa aktualizacja: 400. Sesje pozostają w pamięci procesu, wygasają po godzinie i nie przetrwają restartu. Aktualna implementacja dopuszcza dostęp bez sekretu, jeżeli SHADOW_ADMIN_TOKEN nie jest ustawiony; zawsze konfiguruj ten sekret i traktuj tę właściwość jako znane ograniczenie.
+Sesja przekazywana jest w `X-Shadow-Session` (lub Bearer token sesji). Błędne poświadczenie przy logowaniu: 401. Brak uprawnień lub dozwolonego adresu: 403. Nieprawidłowa aktualizacja: 400. Sesje pozostają w pamięci procesu, wygasają po godzinie i nie przetrwają restartu. Uwierzytelnianie jest obowiązkowe. SVL_TOKEN_OPERATOR (lub legacy SHADOW_ADMIN_TOKEN) ma pierwszeństwo; przy braku sekretów serwer automatycznie generuje trwały prywatny token. Token nie jest zwracany przez endpointy przed logowaniem.
 
 Przykład treści aktualizacji (wyłącznie ilustracja formatu, bez sekretów):
 ```json

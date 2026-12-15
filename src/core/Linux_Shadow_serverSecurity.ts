@@ -11,8 +11,11 @@ export function isValidAdminCredential(
     authorizationHeader?.startsWith('Bearer ') ? authorizationHeader.slice('Bearer '.length) : '',
     adminHeader ?? '',
   ];
-  return candidates.some((candidate) => candidate.length === expected.length &&
-    crypto.timingSafeEqual(Buffer.from(candidate), Buffer.from(expected)));
+  const expectedBytes = Buffer.from(expected);
+  return candidates.some((candidate) => {
+    const bytes = Buffer.from(candidate);
+    return bytes.length === expectedBytes.length && crypto.timingSafeEqual(bytes, expectedBytes);
+  });
 }
 
 export function isInternalNetworkAddress(

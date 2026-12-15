@@ -8,7 +8,7 @@ Main zawiera panel polityki Double VPN. Nie zawiera aktywnego terminala root, MC
 
 ## Wymagania operacyjne i znane ograniczenia
 
-- Ustaw niepusty, silny SHADOW_ADMIN_TOKEN przed startem. Obecny serwer dopuszcza sesje bez weryfikacji tokena, kiedy sekret nie jest ustawiony. To znane ograniczenie, nie zalecany tryb pracy.
+- Uwierzytelnianie jest obowiązkowe. SVL_TOKEN_OPERATOR ma pierwszeństwo przed legacy SHADOW_ADMIN_TOKEN; jeśli oba są puste, serwer tworzy losowy token w prywatnym pliku data/Linux_Shadow_operator-token (0600). Odczyt wyłącznie w prywatnym terminalu: npm run token:operator. Nie udostępniaj tokena na ekranie logowania, przez API ani logi. Stała końcówka nie zastępuje losowej części.
 - Domyślny nasłuch jest lokalny. Stosuj wąską listę zaufanych adresów IPv4, nie publiczny dostęp. Parser CIDR nie realizuje pełnego IPv6; nie traktuj zapisów IPv6 w konfiguracji jako dowodu działania filtracji. Nie ustawiaj 0.0.0.0/0.
 - CSP frame-ancestors 'none' blokuje osadzanie. Nie wyłączaj jej dla wygody podglądu. Wdrożenie przez zewnętrzne proxy wymaga osobnego projektu zaufania, HTTPS i uwierzytelniania.
 - Tokeny sesji przechowywane są w pamięci serwera. Dane aplikacji są plikiem JSON, nie szyfrowaną bazą danych; zabezpiecz uprawnienia plików i kopie.

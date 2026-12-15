@@ -12,10 +12,14 @@ import {
 import { isInternalNetworkAddress, isValidAdminCredential } from './src/core/Linux_Shadow_serverSecurity.ts';
 import type { DoubleVpnPatch, VmTransmissionState } from './src/types/Linux_Shadow_transmission.ts';
 
+import { resolveOperatorToken } from './src/core/Linux_Shadow_operatorToken.ts';
+
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST?.trim() || '127.0.0.1';
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const STATE_FILE = path.join(DATA_DIR, 'vm-transmission-state.json');
+// Resolve once, before listening. Never log the credential or allow unauthenticated fallback.
+const operatorToken = resolveOperatorToken(process.env, DATA_DIR);
 
 const app = express();
 app.disable('x-powered-by');
@@ -91,8 +95,6 @@ function getSession(req: express.Request): OperatorSession | null {
 }
 
 function requireSession(req: express.Request, res: express.Response): boolean {
-  const expectedAdmin = process.env.SHADOW_ADMIN_TOKEN?.trim();
-  if (!expectedAdmin) return true;
   if (getSession(req)) return true;
   res.status(403).json({
     ok: false,
@@ -126,14 +128,11 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.post('/api/security/shield/session', (req, res) => {
-  const expectedAdmin = process.env.SHADOW_ADMIN_TOKEN?.trim();
-  if (expectedAdmin) {
-    const authorization = req.header('authorization');
-    const adminHeader = req.header('x-admin-token');
-    if (!isValidAdminCredential(authorization, adminHeader, expectedAdmin)) {
-      res.status(401).json({ ok: false, error: 'Nieprawidłowy token administratora.' });
-      return;
-    }
+  const authorization = req.header('authorization');
+  const adminHeader = req.header('x-admin-token');
+  if (!isValidAdminCredential(authorization, adminHeader, operatorToken)) {
+    res.status(401).json({ ok: false, error: 'Nieprawidłowy token operatora.' });
+    return;
   }
   const sessionId = crypto.randomBytes(16).toString('hex');
   const token = crypto.randomBytes(32).toString('base64url');

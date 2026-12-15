@@ -68,7 +68,7 @@ export default function App() {
     setError('');
     try {
       const session = await ensureOperatorShieldSession('Mateusz Mitek', adminToken);
-      if (!session) throw new Error('Nieprawidłowy token administratora.');
+      if (!session) throw new Error('Nieprawidłowy SVL Token Operator.');
       await loadState();
       setAuthenticated(true);
       setAdminToken('');
@@ -114,12 +114,13 @@ export default function App() {
           <input
             type="password"
             autoComplete="current-password"
-            aria-label="Token administratora"
-            placeholder="SHADOW_ADMIN_TOKEN"
+            aria-label="SVL Token Operator"
+            placeholder="SVL_TOKEN_OPERATOR"
             value={adminToken}
             onChange={(event) => setAdminToken(event.target.value)}
             className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm"
           />
+          <p className="text-xs text-slate-400">SVL Token Operator: odczytaj wygenerowany token w prywatnym terminalu poleceniem <code>npm run token:operator</code> i przepisz go w pole powyżej. W AI Studio użyj prywatnego sekretu SVL_TOKEN_OPERATOR.</p>
           {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
           <button disabled={busy || !adminToken.trim()} className="w-full rounded-lg bg-cyan-400 p-3 font-semibold text-slate-950 disabled:opacity-50">
             {busy ? 'Łączenie…' : 'Zaloguj'}

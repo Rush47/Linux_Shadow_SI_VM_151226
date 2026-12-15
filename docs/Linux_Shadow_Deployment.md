@@ -12,7 +12,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-W pliku .env ustaw silny, prywatny SHADOW_ADMIN_TOKEN i HOST=127.0.0.1. Ustaw PORT=3000 lub inny wolny port. Nie kopiuj wartości z przykładu jako rzeczywistego tokena. Plik .env jest ignorowany przez Git.
+W pliku .env pozostaw SVL_TOKEN_OPERATOR pusty, aby generował się automatycznie, i ustaw HOST=127.0.0.1. Po instalacji zależności wykonaj w prywatnym terminalu `npm run token:operator` i przepisz wyświetloną wartość do logowania. Ustaw PORT=3000 lub inny wolny port. Nie kopiuj wartości z przykładu jako rzeczywistego tokena. Plik .env jest ignorowany przez Git.
 
 ```bash
 bun install --frozen-lockfile
@@ -29,7 +29,7 @@ NODE_ENV=production node --env-file=.env --import tsx Linux_Shadow_server.ts
 |---|---|---|
 | HOST | 127.0.0.1 | adres nasłuchu; nie wystawiaj publicznie |
 | PORT | 3000 | port HTTP |
-| SHADOW_ADMIN_TOKEN | brak | ustaw obowiązkowo; brak oznacza brak kontroli poświadczenia w aktualnym kodzie |
+| SVL_TOKEN_OPERATOR | automatyczny | prywatny token operatora; legacy SHADOW_ADMIN_TOKEN jest obsługiwany |
 | SHADOW_INTERNAL_CIDRS | prywatne zakresy IPv4 | ustaw wąską listę zaufanych źródeł; loopback zawsze dozwolony |
 | NODE_ENV | zależne od środowiska | production preferuje dist |
 | ENABLE_HMR | brak | wpływa na wybór dist; sam HMR pozostaje wyłączony |
@@ -62,3 +62,7 @@ git status --short
 ```
 
 Sprawdź log procesu, status HTTP, lokalny port oraz stan tokena bez ujawniania jego wartości. Dla testów CI przejdź do [GitHub Actions](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/actions). Status CI jest dowodem tylko w zakresie konkretnej wersji i wykonanych testów. Nie potwierdza konfiguracji rzeczywistego VPN ani hosta.
+
+## Token operatora
+
+Automatyczny token ma 32 losowe znaki hex i stałą końcówkę, jest zapisany w `data/Linux_Shadow_operator-token` (0600) i zachowywany po restarcie. Polecenie `npm run token:operator -- --generate` tworzy nową wartość do prywatnego Secrets, nie zmienia bieżącego tokena. Aby zmienić token plikowy, zatrzymaj aplikację, bezpiecznie usuń stary plik i uruchom ponownie. Nie wykonuj tego w publicznych logach ani współdzielonym terminalu.

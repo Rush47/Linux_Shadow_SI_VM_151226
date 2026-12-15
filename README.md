@@ -18,12 +18,12 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Ustaw silny losowy token administratora w lokalnym pliku `.env` (np. wygeneruj go poleceniem `openssl rand -hex 32` i wklej prywatnie do pliku). Nie publikuj tokena w GitHub, logach ani rozmowach. Przykład konfiguracji bez rzeczywistej wartości sekretu:
+Pozostaw `SVL_TOKEN_OPERATOR` pusty, aby automatycznie wygenerować token przy pierwszym uruchomieniu. W prywatnym terminalu po instalacji zależności wykonaj `npm run token:operator` i przepisz wyświetloną wartość do formularza logowania. Token ma 32 losowe znaki hex i ustaloną końcówkę. Nie publikuj go w GitHub, logach ani rozmowach. Możesz także ustawić własny sekret; dotychczasowe sekrety nie są automatycznie modyfikowane. Przykład konfiguracji bez rzeczywistej wartości sekretu:
 
 ```dotenv
 HOST=127.0.0.1
 PORT=3000
-SHADOW_ADMIN_TOKEN=UZUPELNIJ_WLASNY_TOKEN
+SVL_TOKEN_OPERATOR=
 SHADOW_INTERNAL_CIDRS=127.0.0.1/32
 ```
 
@@ -69,6 +69,6 @@ Oficjalna nazwa produktu: **Linux_Shadow**. Własne pliki: prefiks `Linux_Shadow
 
 ## Status bezpieczeństwa
 
-Domyślnie serwer nasłuchuje na loopback. W aktualnej implementacji brak `SHADOW_ADMIN_TOKEN` powoduje dopuszczenie sesji bez sprawdzania tokena, dlatego **zawsze ustaw sekret przed uruchomieniem**. Nie wystawiaj panelu publicznie. Stan `connected`, `tunnelActive`, opóźnienia i `lastVerifiedAt` opisują stan polityki w aplikacji, a nie zweryfikowane parametry rzeczywistego połączenia. `Kill Switch` nie jest zaporą sieciową systemu operacyjnego.
+Domyślnie serwer nasłuchuje na loopback. Brak `SVL_TOKEN_OPERATOR` i legacy `SHADOW_ADMIN_TOKEN` powoduje automatyczne utworzenie prywatnego tokena w `data/Linux_Shadow_operator-token` (0600), a nie pominięcie uwierzytelniania. Nie wystawiaj panelu publicznie. Stan `connected`, `tunnelActive`, opóźnienia i `lastVerifiedAt` opisują stan polityki w aplikacji, a nie zweryfikowane parametry rzeczywistego połączenia. `Kill Switch` nie jest zaporą sieciową systemu operacyjnego.
 
 Kod i wyniki GitHub Actions nie potwierdzają działania na konkretnym hoście ani w AI Studio.

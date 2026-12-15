@@ -9,9 +9,10 @@
     "start": "tsx Linux_Shadow_server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "test": "node --import tsx --test src/core/Linux_Shadow_doubleVpnGuard.test.ts",
+    "test": "node --import tsx --test src/core/*.test.ts",
     "lint": "tsc --noEmit",
-    "check": "npm run lint && npm test && npm run build"
+    "check": "npm run lint && npm test && npm run build",
+    "token:operator": "node --env-file-if-exists=.env --import tsx scripts/Linux_Shadow_operatorToken.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
