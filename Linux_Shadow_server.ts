@@ -82,7 +82,7 @@ function internalCidrs(): readonly string[] {
 }
 
 function isInternalRequest(req: express.Request): boolean {
-  return isInternalNetworkAddress(req.ip, internalCidrs());
+  return isInternalNetworkAddress(req.ip ?? '', internalCidrs());
 }
 
 function getSession(req: express.Request): OperatorSession | null {

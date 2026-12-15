@@ -46,6 +46,8 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     assert.equal((await get('/assets/missing.js')).status, 404);
     assert.equal((await get('/data/Linux_Shadow_operator-token')).status, 404);
     assert.equal((await get('/api/state')).status, 403);
+    assert.equal((await get('/api/unknown')).status, 410);
+    assert.equal((await get('/v1/unknown')).status, 410);
     assert.equal((await get('/api/security/shield/session', { method: 'POST' })).status, 401);
     const login = await get('/api/security/shield/session', { method: 'POST', headers: { Authorization: 'Bearer integration-test-only' } });
     assert.equal(login.status, 200);
