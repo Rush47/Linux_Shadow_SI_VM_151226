@@ -4,7 +4,7 @@ import type {
   VmTransmissionState,
   VpnConnectionMode,
   VpnProtocol,
-} from '../types/linux-shadow-transmission';
+} from '../types/Linux_Shadow_transmission';
 
 const ENDPOINT_REGEX = /^[a-zA-Z0-9.-]+:\d{1,5}$/;
 const VALID_MODES = new Set<VpnConnectionMode>(['double-vpn', 'single-vpn', 'direct']);

@@ -1,0 +1,44 @@
+# Linux_Shadow — architektura i API
+
+## Komponenty aktualnego main
+
+| Plik | Odpowiedzialność |
+|---|---|
+| `Linux_Shadow_server.ts` | Express, sesje operatora, filtrowanie sieci, API, serwowanie Vite/dist |
+| `server.ts` | zgodnościowy punkt wejścia importujący właściwy serwer |
+| `src/Linux_Shadow_main.tsx` | uruchomienie React |
+| `src/Linux_Shadow_App.tsx` | logowanie, formularze dwóch hopów, podgląd polityki |
+| `src/Linux_Shadow_index.css` | warstwa stylów |
+| `src/core/Linux_Shadow_doubleVpnGuard.ts` | reguły polityki Double VPN |
+| `src/core/Linux_Shadow_doubleVpnGuard.test.ts` | testy reguł |
+| `src/core/Linux_Shadow_serverSecurity.ts` | sprawdzanie poświadczenia i adresu IP |
+| `src/core/Linux_Shadow_clientShieldSession.ts` | sesja klienta w pamięci |
+| `src/types/Linux_Shadow_transmission.ts` | typy danych, w tym definicje historyczne |
+| `data/vm-transmission-state.json` | lokalny stan w czasie działania |
+
+Przepływ: przeglądarka → kontrola adresu źródłowego → API Express → sesja operatora → walidacja polityki → zapis JSON. Nie ma backendu VPN ani wywołań systemowych konfigurujących tunele.
+
+## API
+
+| Metoda i ścieżka | Funkcja |
+|---|---|
+| GET /api/health | informacja o działaniu serwera |
+| POST /api/security/shield/session | tworzy sesję (godzina); przy skonfigurowanym sekrecie wymaga Bearer token lub x-admin-token |
+| GET /api/state | odczyt stanu, przy skonfigurowanym sekrecie wymaga sesji |
+| POST /api/vm/double-vpn | aktualizacja polityki, przy skonfigurowanym sekrecie wymaga sesji |
+| pozostałe /api i /v1 | HTTP 410, wyłączone |
+
+Sesja przekazywana jest w `X-Shadow-Session` (lub Bearer token sesji). Błędne poświadczenie przy logowaniu: 401. Brak uprawnień lub dozwolonego adresu: 403. Nieprawidłowa aktualizacja: 400. Sesje pozostają w pamięci procesu, wygasają po godzinie i nie przetrwają restartu. Aktualna implementacja dopuszcza dostęp bez sekretu, jeżeli SHADOW_ADMIN_TOKEN nie jest ustawiony; zawsze konfiguruj ten sekret i traktuj tę właściwość jako znane ograniczenie.
+
+Przykład treści aktualizacji (wyłącznie ilustracja formatu, bez sekretów):
+```json
+{"hop1":{"endpoint":"vpn-entry.example:51820","protocol":"WireGuard"},"hop2":{"endpoint":"vpn-exit.example:51820","protocol":"WireGuard"}}
+```
+
+## Semantyka Double VPN
+
+Dozwolony stan polityki wymaga trybu double-vpn, dwóch hopów oznaczonych connected i różnych endpointów. Dostępne protokoły w formularzu: WireGuard i OpenVPN-DCO. Endpointy są zapisanymi wartościami, nie wykrytymi połączeniami. Domyślne hosty i opóźnienia są przykładami inicjalizacyjnymi. Przycisk przywracania polityki ustawia connected na true, ale nie nawiązuje fizycznego tunelu. Znacznik lastVerifiedAt odnosi się do oceny reguł, nie do pomiaru sieci.
+
+## Weryfikacja i wersje
+
+CI: lint, testy, build, Bun Audit, OSV, Gitleaks i CodeQL. Uruchomienie na docelowym hoście wymaga osobnego testu. Obecny main nie realizuje wcześniejszych modułów AI/MCP/root ani automatycznego pull/push GitHub; starszy pełny projekt zachowano na gałęzi `linux-shadow-branding`. Wbudowany mechanizm GitHub w AI Studio jest usługą zewnętrzną, a nie częścią tego backendu.

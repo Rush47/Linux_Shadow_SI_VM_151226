@@ -1,2 +1,2 @@
-// Compatibility entrypoint for existing Linux Shadow deployments.
-import './linux-shadow-server.ts';
+// Compatibility entrypoint for existing Linux_Shadow deployments.
+import './Linux_Shadow_server.ts';

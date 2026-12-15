@@ -1,9 +1,22 @@
-# Security policy
+# Linux_Shadow — polityka bezpieczeństwa
 
-Report suspected vulnerabilities privately to the repository owner. Do not include live credentials or sensitive infrastructure details in public issues.
+Zgłaszaj podejrzane podatności prywatnie właścicielowi repozytorium. Nie umieszczaj aktywnych poświadczeń, kluczy, tokenów ani danych infrastruktury w publicznych zgłoszeniach.
 
-The server requires real administrator credentials. Origin validation is an additional browser control, not authentication. Deploy behind HTTPS with exact allowed origins; never publish an unrestricted root shell. The terminal must be routed through an administrator-provisioned isolated VM executor outside the checkout. The MCP stdio interface remains local.
+## Aktualny zakres
 
-Dependency scanning: `bun audit` and OSV-Scanner. Code scanning: CodeQL. Secret detection: Gitleaks. Dependabot proposes updates; review and test before merging. CI reports apply only to the scanned revision and tool scope, not the live Linux host.
+Main zawiera panel polityki Double VPN. Nie zawiera aktywnego terminala root, MCP, czatu AI ani własnej automatycznej synchronizacji GitHub. Panel nie jest rzeczywistą zaporą, klientem VPN ani dowodem szyfrowania połączenia.
 
-If a secret appears in Git history, revoke and rotate it immediately. Deleting the latest file alone does not remove a leaked credential from history. Review public screenshots and manifests before sharing them. Do not commit runtime state, credentials or conversation histories.
+## Wymagania operacyjne i znane ograniczenia
+
+- Ustaw niepusty, silny SHADOW_ADMIN_TOKEN przed startem. Obecny serwer dopuszcza sesje bez weryfikacji tokena, kiedy sekret nie jest ustawiony. To znane ograniczenie, nie zalecany tryb pracy.
+- Domyślny nasłuch jest lokalny. Stosuj wąską listę zaufanych adresów IPv4, nie publiczny dostęp. Parser CIDR nie realizuje pełnego IPv6; nie traktuj zapisów IPv6 w konfiguracji jako dowodu działania filtracji. Nie ustawiaj 0.0.0.0/0.
+- CSP frame-ancestors 'none' blokuje osadzanie. Nie wyłączaj jej dla wygody podglądu. Wdrożenie przez zewnętrzne proxy wymaga osobnego projektu zaufania, HTTPS i uwierzytelniania.
+- Tokeny sesji przechowywane są w pamięci serwera. Dane aplikacji są plikiem JSON, nie szyfrowaną bazą danych; zabezpiecz uprawnienia plików i kopie.
+- Nie uruchamiaj jako root. Nie publikuj sekretów ani danych runtime. Jeśli sekret trafił do historii Git, unieważnij go i wymień; usunięcie pliku z najnowszego commita nie usuwa historii.
+- Nie traktuj flag connected/tunnelActive i wpisów lastVerifiedAt jako telemetrii VPN. Rzeczywistą konfigurację i kill switch systemu operacyjnego należy zweryfikować niezależnie.
+
+## Kontrole
+
+GitHub Actions: Bun Audit, OSV-Scanner, CodeQL, Gitleaks oraz testy i build. Dependabot przygotowuje aktualizacje; przeglądaj diff i wyniki CI przed scaleniem. Wyniki nie stanowią gwarancji braku wszystkich CVE ani bezpieczeństwa uruchomionego hosta.
+
+Zobacz [instrukcję uruchomienia](README.md) i [architekturę](docs/Linux_Shadow_Architecture.md).

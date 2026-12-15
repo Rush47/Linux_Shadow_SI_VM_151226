@@ -8,9 +8,9 @@ import {
   applyDoubleVpnPatch,
   createInitialDoubleVpnPolicy,
   evaluateDoubleVpnGate,
-} from './src/core/linux-shadow-doubleVpnGuard.ts';
-import { isInternalNetworkAddress, isValidAdminCredential } from './src/core/linux-shadow-serverSecurity.ts';
-import type { DoubleVpnPatch, VmTransmissionState } from './src/types/linux-shadow-transmission.ts';
+} from './src/core/Linux_Shadow_doubleVpnGuard.ts';
+import { isInternalNetworkAddress, isValidAdminCredential } from './src/core/Linux_Shadow_serverSecurity.ts';
+import type { DoubleVpnPatch, VmTransmissionState } from './src/types/Linux_Shadow_transmission.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST?.trim() || '127.0.0.1';
@@ -204,6 +204,6 @@ const httpServer = http.createServer(app);
 httpServer.listen(PORT, HOST, () => {
   const gate = evaluateDoubleVpnGate(vmState.doubleVpn);
   console.log(
-    `[double-vpn] Listening on http://${HOST}:${PORT}; Double VPN=${gate.allowed ? 'active' : 'blocked'}; other connections disabled`
+    `[Linux_Shadow] Listening on http://${HOST}:${PORT}; Double VPN=${gate.allowed ? 'active' : 'blocked'}; other connections disabled`
   );
 });

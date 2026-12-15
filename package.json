@@ -4,12 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx linux-shadow-server.ts",
+    "dev": "tsx Linux_Shadow_server.ts",
     "build": "vite build",
-    "start": "tsx linux-shadow-server.ts",
+    "start": "tsx Linux_Shadow_server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "test": "node --import tsx --test src/core/linux-shadow-doubleVpnGuard.test.ts",
+    "test": "node --import tsx --test src/core/Linux_Shadow_doubleVpnGuard.test.ts",
     "lint": "tsc --noEmit",
     "check": "npm run lint && npm test && npm run build"
   },
