@@ -118,8 +118,8 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
       state.resources.hostTotalStorageGb
     );
 
-  // GitHub Project_linux_client bidirectional sync form state
-  const [ghRepoName, setGhRepoName] = useState(githubSync.repoName || 'Project_linux_client');
+  // GitHub Linux_Shadow_SI_VM_151226 bidirectional sync form state
+  const [ghRepoName, setGhRepoName] = useState(githubSync.repoName || 'Linux_Shadow_SI_VM_151226');
   const [ghOwner, setGhOwner] = useState(githubSync.owner || '');
   const [ghBranch, setGhBranch] = useState(githubSync.branch || 'main');
   const [ghAutoSync, setGhAutoSync] = useState(githubSync.autoSyncOnSystemSync);
@@ -199,7 +199,7 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
   ]);
 
   useEffect(() => {
-    setGhRepoName(githubSync.repoName || 'Project_linux_client');
+    setGhRepoName(githubSync.repoName || 'Linux_Shadow_SI_VM_151226');
     setGhOwner(githubSync.owner || '');
     setGhBranch(githubSync.branch || 'main');
     setGhAutoSync(githubSync.autoSyncOnSystemSync);
@@ -238,16 +238,16 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
     if (!onUpdateGithubConfig) return;
     setGhFeedback(null);
     const res = await onUpdateGithubConfig({
-      repoName: 'Project_linux_client',
-      owner: ghOwner.trim(),
-      branch: ghBranch.trim() || 'main',
+      repoName: 'Linux_Shadow_SI_VM_151226',
+      owner: 'Rush47',
+      branch: 'main',
       syncMode: 'bidirectional',
-      autoSyncOnSystemSync: ghAutoSync,
+      autoSyncOnSystemSync: true,
     });
     if (res.ok) {
       setGhFeedback({
         kind: 'ok',
-        text: `Zapisano konfigurację automatycznej obustronnej synchronizacji GitHub z repozytorium: Project_linux_client (branch: ${ghBranch.trim() || 'main'}).`,
+        text: `Zapisano konfigurację automatycznej obustronnej synchronizacji GitHub z repozytorium: Linux_Shadow_SI_VM_151226 (branch: ${ghBranch.trim() || 'main'}).`,
       });
     } else if (res.error) {
       setGhFeedback({ kind: 'err', text: res.error });
@@ -263,12 +263,12 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
         kind: 'ok',
         text:
           res.message ||
-          `Wykonano obustronną synchronizację GitHub (Pull ⇄ Push) wyłącznie z repozytorium Project_linux_client oraz lustrzaną replikację RAID-1 na Mitek_1.`,
+          `Wykonano obustronną synchronizację GitHub (Pull ⇄ Push) wyłącznie z repozytorium Linux_Shadow_SI_VM_151226 oraz lustrzaną replikację RAID-1 na Mitek_1.`,
       });
     } else {
       setGhFeedback({
         kind: 'err',
-        text: res.error || res.message || 'Błąd synchronizacji GitHub Project_linux_client.',
+        text: res.error || res.message || 'Błąd synchronizacji GitHub Linux_Shadow_SI_VM_151226.',
       });
     }
   };
@@ -367,7 +367,7 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Full GitHub Bidirectional Sync (repo: Project_linux_client · Secrets: GITHUB_TOKEN) + RAID-1 Mitek_1 Mirror Panel */}
+      {/* Full GitHub Bidirectional Sync (repo: Linux_Shadow_SI_VM_151226 · Secrets: GITHUB_TOKEN) + RAID-1 Mitek_1 Mirror Panel */}
       <section
         data-testid="github-nicole-raid1-panel"
         className="border border-cyan-500/40 bg-[#0e131d] p-6 space-y-5"
@@ -436,7 +436,7 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
                   id="gh-repo-name-input"
                   data-testid="gh-repo-name-input"
                   type="text"
-                  value="Project_linux_client"
+                  value="Linux_Shadow_SI_VM_151226"
                   readOnly
                   className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#07090e] border border-cyan-500/40 text-cyan-300 focus:border-cyan-500 cursor-not-allowed"
                   required
@@ -448,14 +448,13 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
                   htmlFor="gh-owner-input"
                   className="block text-[11px] font-mono text-slate-400 uppercase"
                 >
-                  Właściciel / Organizacja (auto z tokena)
+                  Właściciel (wyłączny)
                 </label>
                 <input
                   id="gh-owner-input"
                   type="text"
-                  value={ghOwner}
-                  onChange={(e) => setGhOwner(e.target.value)}
-                  placeholder="Auto-detekcja po wpisaniu GITHUB_TOKEN"
+                  value="Rush47"
+                  readOnly
                   className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#07090e] border border-slate-700 text-slate-100 focus:border-cyan-500"
                 />
               </div>
@@ -470,8 +469,8 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
                 <input
                   id="gh-branch-input"
                   type="text"
-                  value={ghBranch}
-                  onChange={(e) => setGhBranch(e.target.value)}
+                  value="main"
+                  readOnly
                   className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#07090e] border border-slate-700 text-slate-100 focus:border-cyan-500"
                   required
                 />
@@ -482,13 +481,14 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
               <label className="inline-flex items-center gap-2 text-xs font-mono text-slate-200 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={ghAutoSync}
+                  checked={true}
+                  disabled
                   onChange={(e) => setGhAutoSync(e.target.checked)}
                   className="accent-cyan-500 w-4 h-4 shrink-0"
                 />
                 <span>
                   Automatyczna obustronna synchronizacja w tle (co 60s + przy „Synchronizuj system”) wyłącznie z{' '}
-                  <strong className="text-cyan-300">Project_linux_client</strong> + RAID-1
+                  <strong className="text-cyan-300">Linux_Shadow_SI_VM_151226</strong> + RAID-1
                 </span>
               </label>
 
@@ -498,7 +498,7 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-semibold border border-cyan-500/60 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
-                Zapisz konfigurację Project_linux_client
+                Zapisz konfigurację Linux_Shadow_SI_VM_151226
               </button>
             </div>
 
@@ -517,7 +517,7 @@ export const EndpointConfigPanel: React.FC<EndpointConfigPanelProps> = ({
               </div>
               <div className="text-slate-400">
                 {githubSync.history[0]?.summary ??
-                  'Skonfigurowano automatyczną obustronną synchronizację GitHub (wyłącznie Project_linux_client) oraz lustro RAID-1 na statku Mitek_1.'}
+                  'Skonfigurowano automatyczną obustronną synchronizację GitHub (wyłącznie Linux_Shadow_SI_VM_151226) oraz lustro RAID-1 na statku Mitek_1.'}
               </div>
             </div>
           </form>
