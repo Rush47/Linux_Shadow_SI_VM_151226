@@ -22,3 +22,8 @@ npm run lint
 npm test
 npm run build
 ```
+
+
+## Nazewnictwo plików
+
+Pliki własne projektu używają prefiksu `linux-shadow-`. Standardowe nazwy konfiguracji narzędzi, lockfile oraz zgodnościowy punkt wejścia `server.ts` pozostają bez zmian.
