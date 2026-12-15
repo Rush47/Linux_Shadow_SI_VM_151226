@@ -227,16 +227,6 @@ export function recordDoubleVpnBlockedAttempt(
         blockedAttemptsCount: state.doubleVpn.blockedAttemptsCount + 1,
         lastVerifiedAt: nowIso,
       },
-      eventLog: [
-        {
-          id: `sec-${Date.now().toString(36)}`,
-          ts: nowIso,
-          level: 'error' as const,
-          category: 'security' as const,
-          message: `Double VPN Kill Switch zablokował "${actionLabel}": ${reason}`,
-        },
-        ...state.eventLog,
-      ].slice(0, 100),
     },
   };
 }

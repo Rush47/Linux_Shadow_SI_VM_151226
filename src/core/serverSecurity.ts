@@ -1,140 +1,55 @@
-import type { NikolaChatMessage } from '../types/transmission.ts';
+import crypto from 'node:crypto';
 
-function isTrustedRemoteOriginHost(
-  hostname: string,
-  expectedHostNames?: Set<string>
+export function isValidAdminCredential(
+  authorizationHeader: string | undefined,
+  adminHeader: string | undefined,
+  expectedToken: string | undefined
 ): boolean {
-  const lower = hostname.toLowerCase();
-  if (lower.endsWith('.run.app')) {
-    if (lower.startsWith('ais-dev-') || lower.startsWith('ais-pre-')) {
-      return true;
-    }
-    return Boolean(expectedHostNames && expectedHostNames.has(lower));
-  }
-  return (
-    lower.endsWith('.google.com') ||
-    lower.endsWith('.usercontent.goog') ||
-    lower.endsWith('.googleusercontent.com') ||
-    lower === 'aistudio.google.com'
-  );
+  const expected = expectedToken?.trim();
+  if (!expected) return false;
+  const candidates = [
+    authorizationHeader?.startsWith('Bearer ') ? authorizationHeader.slice('Bearer '.length) : '',
+    adminHeader ?? '',
+  ];
+  return candidates.some((candidate) => candidate.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(candidate), Buffer.from(expected)));
 }
 
-export function isTrustedLocalWebSocketOrigin(
-  origin: string,
-  host: string | undefined,
-  port: number,
-  forwardedHost?: string | string[]
+export function isInternalNetworkAddress(
+  remoteAddress: string | undefined,
+  cidrs: readonly string[] = []
 ): boolean {
-  if (!origin || !host) {
-    return false;
+  const raw = (remoteAddress ?? '').trim();
+  const address = raw.startsWith('::ffff:') ? raw.slice('::ffff:'.length) : raw;
+  if (address === '127.0.0.1' || address === '::1') return true;
+
+  const effectiveCidrs = cidrs.length > 0
+    ? cidrs
+    : ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7', 'fe80::/10'];
+
+  for (const cidr of effectiveCidrs) {
+    const [network, prefixText, ...extra] = cidr.split('/');
+    if (extra.length > 0) continue;
+    const prefix = prefixText === undefined ? 32 : Number(prefixText);
+    if (ipv4InCidr(address, network, prefix)) return true;
   }
-
-  let originUrl: URL;
-  try {
-    originUrl = new URL(origin);
-  } catch {
-    return false;
-  }
-
-  const originProtocol = originUrl.protocol;
-  if (originProtocol !== 'http:' && originProtocol !== 'https:') {
-    return false;
-  }
-
-  const originHostname = originUrl.hostname.toLowerCase();
-  const originHost = originUrl.host.toLowerCase();
-
-  // 1. Local loopback dev environment & Cloud Run / AI Studio reverse-proxy loopback forwarding
-  const localHosts = new Set([
-    `localhost:${port}`,
-    `127.0.0.1:${port}`,
-    `0.0.0.0:${port}`,
-    'localhost',
-    '127.0.0.1',
-    '0.0.0.0',
-  ]);
-
-  const cleanHostHeader = host.toLowerCase().trim();
-  const cleanHostName = cleanHostHeader.split(':')[0];
-  const rawForwarded = Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost;
-  const cleanForwardedHost = rawForwarded?.split(',')[0]?.trim().toLowerCase().split(':')[0] ?? '';
-  const expectedRemoteHostNames = new Set<string>(
-    [cleanHostName, cleanForwardedHost].filter((v) => v.length > 0 && !localHosts.has(v))
-  );
-
-  if (localHosts.has(cleanHostHeader)) {
-    if (
-      origin === `http://${cleanHostHeader}` ||
-      origin === `https://${cleanHostHeader}` ||
-      origin === `http://localhost:${port}` ||
-      origin === `http://127.0.0.1:${port}`
-    ) {
-      return true;
-    }
-    if (
-      originProtocol === 'https:' &&
-      isTrustedRemoteOriginHost(originHostname, expectedRemoteHostNames)
-    ) {
-      return true;
-    }
-    return false;
-  }
-
-  // 2. Cloud Run container ingress and AI Studio preview domains
-  const isTrustedTargetHost =
-    cleanHostName.endsWith('.run.app') ||
-    isTrustedRemoteOriginHost(cleanHostName, expectedRemoteHostNames) ||
-    (cleanForwardedHost.length > 0 &&
-      (cleanForwardedHost.endsWith('.run.app') ||
-        isTrustedRemoteOriginHost(cleanForwardedHost, expectedRemoteHostNames)));
-
-  if (isTrustedTargetHost) {
-    return (
-      originHost === cleanHostHeader ||
-      isTrustedRemoteOriginHost(originHostname, expectedRemoteHostNames)
-    );
-  }
-
   return false;
 }
 
-export function sanitizeServerChatHistory(
-  messages: NikolaChatMessage[],
-  maxMessages = 30
-): NikolaChatMessage[] {
-  if (!Array.isArray(messages)) return [];
-  const recent = messages.slice(-maxMessages);
-  // Keep base64 image data only on the latest turn (last 2 messages: user prompt + AI reply).
-  // All older turns retain metadata (name, mimeType, sizeBytes, kind: 'image') but release
-  // heavy dataUrl buffers to prevent mobile WebView OOM crashes (e.g. Huawei P Smart 2019 / Opera).
-  const preserveDataUrlThreshold = Math.max(0, recent.length - 2);
-
-  return recent.map((msg, idx) => {
-    if (!msg.attachments || msg.attachments.length === 0) return msg;
-    const isOlderTurn = idx < preserveDataUrlThreshold;
-    const sanitizedAttachments = msg.attachments.map((att) => {
-      if (att.kind === 'image' && att.dataUrl) {
-        if (isOlderTurn || att.dataUrl.length > 95_000) {
-          const stripped = { ...att };
-          delete stripped.dataUrl;
-          return stripped;
-        }
-      }
-      return att;
-    });
-    return {
-      ...msg,
-      attachments: sanitizedAttachments,
-    };
-  });
+function ipv4ToInt(address: string): number | null {
+  const octets = address.split('.').map(Number);
+  if (octets.length !== 4 || octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)) {
+    return null;
+  }
+  return (((octets[0] * 256 + octets[1]) * 256 + octets[2]) * 256 + octets[3]) >>> 0;
 }
 
-
-/** Trust a credential-free bootstrap only for a direct, non-proxied loopback request. */
-export function isDirectLoopbackRequest(remoteAddress: string | undefined, host: string | undefined, forwarded: boolean): boolean {
-  if (forwarded || !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remoteAddress ?? '')) return false;
-  try {
-    const parsed = new URL('http://' + (host ?? ''));
-    return ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname) && !parsed.username && !parsed.password && parsed.pathname === '/';
-  } catch { return false; }
+function ipv4InCidr(address: string, network: string, prefix: number): boolean {
+  if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) return false;
+  const addressInt = ipv4ToInt(address);
+  const networkInt = ipv4ToInt(network);
+  if (addressInt === null || networkInt === null) return false;
+  if (prefix === 0) return true;
+  const mask = (0xffffffff << (32 - prefix)) >>> 0;
+  return (addressInt & mask) === (networkInt & mask);
 }
