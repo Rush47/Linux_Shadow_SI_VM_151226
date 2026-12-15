@@ -188,3 +188,10 @@ test('credential-free bootstrap is restricted to direct loopback requests', () =
   assert.equal(isDirectLoopbackRequest('127.0.0.1', 'preview.run.app', false), false);
   assert.equal(isDirectLoopbackRequest('192.0.2.1', 'localhost:3000', false), false);
 });
+
+test('deeply nested JSON is truncated before unsafe keys can escape sanitization', () => {
+  let input: unknown = JSON.parse('{"__proto__":{"bad":true}}');
+  for (let i = 0; i < 30; i++) input = { child: input };
+  const cleaned = stripUnsafeObjectKeys(input);
+  assert.equal(JSON.stringify(cleaned).includes('__proto__'), false);
+});
