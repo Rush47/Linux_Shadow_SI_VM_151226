@@ -9,7 +9,7 @@
     "start": "tsx server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "test": "node --import tsx --test src/core/*.test.ts",
+    "test": "NODE_ENV=test SHADOW_ROOT_TEST_MODE=true node --import tsx --test src/core/*.test.ts",
     "lint": "tsc --noEmit",
     "check": "npm run lint && npm test && npm run build"
   },
