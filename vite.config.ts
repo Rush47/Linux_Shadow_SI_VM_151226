@@ -60,14 +60,10 @@ export default defineConfig(() => {
         'localhost',
         '127.0.0.1',
         '::1',
-        '.run.app',
-        '.usercontent.goog',
-        '.googleusercontent.com',
-        'aistudio.google.com',
         ...((process.env.ALLOWED_HOSTS ?? '')
           .split(',')
           .map((host) => host.trim())
-          .filter(Boolean)),
+          .filter(host => /^[a-z0-9-]+(?:\.[a-z0-9-]+)*$/i.test(host))),
       ],
       // HMR and Vite WebSocket stay disabled unless ENABLE_HMR=true
       // to prevent background/iframe disconnects, file writes, or dep scans from triggering sudden page reloads.
