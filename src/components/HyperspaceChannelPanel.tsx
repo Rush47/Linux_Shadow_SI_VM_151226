@@ -134,7 +134,7 @@ const PRIORITY_META: Record<
 
 const QUICK_REPLIES = [
   'Mitek_1, potwierdzam odbiór telemetrii po SSH+MCP i parzystość macierzy RAID-1 [2/2] [UU] 100% na VM_Mitek_1_Mirror_RAID1.',
-  'Synchronizuj siatkę Binarnej Hiperprzestrzeni oraz automatyczny obustronny potok GitHub (wyłącznie Project_linux_client) pod dowództwem Shadow (Linux_Shadow_SI_VM) & AEGIS-2.',
+  'Synchronizuj siatkę Binarnej Hiperprzestrzeni oraz automatyczny obustronny potok GitHub (wyłącznie Linux_Shadow_SI_VM_151226) pod dowództwem Shadow (Linux_Shadow_SI_VM) & AEGIS-2.',
 ];
 
 function formatTime(iso: string | null | undefined): string {
@@ -453,7 +453,7 @@ export const HyperspaceChannelPanel: React.FC<HyperspaceChannelPanelProps> = ({
               </span>{' '}
               · GitHub:{' '}
               <span className="text-cyan-300">
-                repo:{state.githubSync?.repoName ?? 'Project_linux_client'} (obustronny Auto Pull ⇄ Push)
+                repo:{state.githubSync?.repoName ?? 'Linux_Shadow_SI_VM_151226'} (obustronny Auto Pull ⇄ Push)
               </span>
             </p>
           </div>
@@ -555,7 +555,7 @@ export const HyperspaceChannelPanel: React.FC<HyperspaceChannelPanelProps> = ({
                 className="inline-flex items-center gap-1 px-2.5 py-1 border border-cyan-500/50 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 cursor-pointer"
               >
                 <GitBranch className="w-3 h-3" />
-                {githubSyncing ? 'GitHub Sync...' : `GitHub: ${state.githubSync?.repoName ?? 'Project_linux_client'} (Pull ⇄ Push)`}
+                {githubSyncing ? 'GitHub Sync...' : `GitHub: ${state.githubSync?.repoName ?? 'Linux_Shadow_SI_VM_151226'} (Pull ⇄ Push)`}
               </button>
             )}
           </div>
