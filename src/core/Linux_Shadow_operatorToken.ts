@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ensurePrivateDataDir } from './Linux_Shadow_privateState.ts';
 
 export const OPERATOR_TOKEN_SUFFIX = '28091997';
 
@@ -12,7 +13,7 @@ function readPrivateToken(file: string): string {
   const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
   try {
     const stat = fs.fstatSync(fd);
-    if (!stat.isFile() || (stat.mode & 0o077) !== 0 ||
+    if (!stat.isFile() || stat.nlink !== 1 || (stat.mode & 0o077) !== 0 ||
         (typeof process.getuid === 'function' && stat.uid !== process.getuid()) || stat.size > 256) {
       throw new Error('Operator token file must be a private regular file owned by the process user.');
     }
@@ -30,11 +31,7 @@ export function resolveOperatorToken(
 ): string {
   const configured = env.SVL_TOKEN_OPERATOR?.trim() || env.SHADOW_ADMIN_TOKEN?.trim();
   if (configured) return configured;
-  fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-  const dir = fs.lstatSync(dataDir);
-  if (!dir.isDirectory() || (typeof process.getuid === 'function' && dir.uid !== process.getuid())) {
-    throw new Error('Operator token directory must be owned by the process user and must not be a symlink.');
-  }
+  ensurePrivateDataDir(dataDir);
   const file = path.join(dataDir, 'Linux_Shadow_operator-token');
   try { return readPrivateToken(file); }
   catch (error) {

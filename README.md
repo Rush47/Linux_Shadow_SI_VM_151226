@@ -80,3 +80,5 @@ Kod i wyniki GitHub Actions nie potwierdzają działania na konkretnym hoście a
 [Konfiguracja wykonawcy VM i raportów](docs/Linux_Shadow_ROOT.md). Konsola jest domyślnie nieaktywna wykonawczo; brak konfiguracji nie powoduje uruchamiania na hoście aplikacji.
 
 [Odczyt rzeczywistego stanu Mitek_1](docs/Linux_Shadow_Mitek1.md).
+
+Dodatkowe zabezpieczenia: domyślny dostęp tylko z loopback, prywatny atomowy zapis stanu, odrębny token ROOT i pin SHA-256 wykonawcy VM. Instrukcje w [Linux_Shadow_ROOT.md](docs/Linux_Shadow_ROOT.md) i [SECURITY.md](SECURITY.md).

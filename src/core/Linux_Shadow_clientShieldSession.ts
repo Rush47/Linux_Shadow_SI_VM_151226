@@ -27,6 +27,7 @@ export async function ensureOperatorShieldSession(
   if (inflightSessionPromise) return inflightSessionPromise;
   inflightSessionPromise = fetch('/api/security/shield/session', {
     method: 'POST',
+    redirect: 'error',
     signal: AbortSignal.timeout(12000),
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json', ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}) },
@@ -52,8 +53,10 @@ export async function shieldFetch(input: RequestInfo | URL, init?: RequestInit):
   const session = await ensureOperatorShieldSession();
   const headers = new Headers(init?.headers);
   if (session) headers.set('X-Shadow-Session', session.token);
-  const response = await fetch(input, { ...init, headers, cache: 'no-store', signal: init?.signal ?? AbortSignal.timeout(12000) });
-  if (response.status === 401 || response.status === 403) activeSession = null;
+  const url = new URL(input instanceof Request ? input.url : String(input), window.location.href);
+  if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/')) throw new Error('Niedozwolony adres API.');
+  const response = await fetch(input, { ...init, headers, cache: 'no-store', redirect: 'error', signal: init?.signal ?? AbortSignal.timeout(12000) });
+  if (response.status === 403 && activeSession === session) activeSession = null;
   return response;
 }
 
@@ -62,7 +65,7 @@ export async function endOperatorShieldSession(): Promise<void> {
   try {
     if (!session) return;
     const response = await fetch('/api/security/shield/session', {
-      method: 'DELETE', headers: { 'X-Shadow-Session': session.token },
+      method: 'DELETE', redirect: 'error', headers: { 'X-Shadow-Session': session.token },
       cache: 'no-store', signal: AbortSignal.timeout(12000),
     });
     if (!response.ok && response.status !== 401 && response.status !== 403) throw new Error('Logout failed.');

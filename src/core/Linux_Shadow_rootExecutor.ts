@@ -8,8 +8,8 @@ type Runner = (request: string) => Promise<string>;
 const LIMIT_MS = 25000;
 
 // Only a trusted, separately installed launcher; never a shell from this checkout.
-export function trustedLauncher(configured = process.env.SHADOW_ROOT_EXECUTOR, workspace = process.cwd()): string | null {
-  if (!configured || !path.isAbsolute(configured) || process.getuid?.() === 0) return null;
+export function trustedLauncher(configured = process.env.SHADOW_ROOT_EXECUTOR, workspace = process.cwd(), expectedSha256 = process.env.SHADOW_ROOT_EXECUTOR_SHA256): string | null {
+  if (!configured || !path.isAbsolute(configured) || process.getuid?.() === 0 || !/^[a-fA-F0-9]{64}$/.test(expectedSha256 ?? '')) return null;
   try {
     const real = fs.realpathSync(configured);
     const root = fs.realpathSync(workspace);
@@ -22,14 +22,34 @@ export function trustedLauncher(configured = process.env.SHADOW_ROOT_EXECUTOR, w
       if (dir === path.dirname(dir)) break;
     }
     fs.accessSync(real, fs.constants.X_OK);
+    if (!launcherHashMatches(real, expectedSha256!)) return null;
     return real;
   } catch { return null; }
 }
 
+export function launcherHashMatches(file: string, expected: string): boolean {
+  if (!/^[a-fA-F0-9]{64}$/.test(expected)) return false;
+  let fd: number | undefined;
+  try {
+    fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > 16 * 1024 * 1024) return false;
+    const digest = crypto.createHash('sha256').update(fs.readFileSync(fd)).digest('hex');
+    return crypto.timingSafeEqual(Buffer.from(digest, 'hex'), Buffer.from(expected, 'hex'));
+  } catch { return false; }
+  finally { if (fd !== undefined) fs.closeSync(fd); }
+}
+
+let launcherBusy = false;
 export function configuredRunner(): Runner | null {
   const launcher = trustedLauncher();
   if (!launcher) return null;
-  return input => new Promise((resolve, reject) => {
+  return async input => {
+    if (launcherBusy) throw new Error('Runner is busy.');
+    // Recheck the root-owned file and pin immediately before spawning.
+    if (trustedLauncher() !== launcher) throw new Error('Runner integrity check failed.');
+    launcherBusy = true;
+    try { return await new Promise<string>((resolve, reject) => {
     const child = execFile(launcher, [], {
       cwd: '/', env: { PATH: '/usr/bin:/bin', LANG: 'C.UTF-8', HOME: '/nonexistent' },
       shell: false, timeout: LIMIT_MS + 3000, killSignal: 'SIGKILL',
@@ -37,7 +57,8 @@ export function configuredRunner(): Runner | null {
     }, (error, stdout) => error ? reject(new Error('Runner transport failed.')) : resolve(stdout));
     child.stdin?.on('error', () => {});
     child.stdin?.end(input + '\n');
-  });
+    }); } finally { launcherBusy = false; }
+  };
 }
 
 export async function buildRootReport(command: unknown, confirmed: boolean, runner: Runner | null, protectedValues: string[] = []): Promise<RootReport> {

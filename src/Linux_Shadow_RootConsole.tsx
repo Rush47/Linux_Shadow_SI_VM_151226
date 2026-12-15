@@ -21,7 +21,7 @@ export default function RootConsole() {
         signal: AbortSignal.timeout(35000),
       });
       const data = await response.json();
-      if (!data.report) throw new Error(data.error || 'Brak raportu.');
+      if (!data.report) { setError(typeof data.error === 'string' ? data.error : 'Brak raportu.'); return; }
       setReport(data.report);
     } catch { setError('Brak potwierdzenia wykonania. Nie ponawiaj automatycznie. Sprawdź sesję i VM.'); }
     finally { setBusy(false); setCredential(''); }
@@ -33,7 +33,7 @@ export default function RootConsole() {
       <div className="ls-command-editor">
       <label className="ls-field">Polecenie<textarea className="ls-mono" value={command} onChange={event => { setCommand(event.target.value); setConfirmed(false); }} maxLength={4096} rows={3} disabled={busy} required spellCheck={false} autoCapitalize="none" /></label>
       </div>
-      <label className="ls-field">SVL Token Operator<input type="password" autoComplete="current-password" value={credential} onChange={event => setCredential(event.target.value)} disabled={busy} required /></label>
+      <label className="ls-field">Token ROOT<input type="password" autoComplete="off" value={credential} onChange={event => setCredential(event.target.value)} disabled={busy} required /></label>
       <label className="ls-root-check"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} disabled={busy}/> Potwierdzam wykonanie na VM.</label>
       <button className="ls-button ls-primary" disabled={busy || !confirmed || !command.trim() || !credential.trim()}><Play size={16}/> {busy ? 'Wykonywanie…' : 'Wykonaj'}</button>
     </form>
