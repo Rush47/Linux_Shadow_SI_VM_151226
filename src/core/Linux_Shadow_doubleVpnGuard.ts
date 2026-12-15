@@ -176,7 +176,7 @@ export function applyDoubleVpnPatch(
 
   const finalPolicy: DoubleVpnPolicyState = {
     ...candidate,
-    tunnelActive: gate.allowed,
+    tunnelActive: false,
     killSwitchEngaged: false,
     blockReason: gate.reason,
     blockedAttemptsCount: cur.blockedAttemptsCount + (blocked ? 1 : 0),
