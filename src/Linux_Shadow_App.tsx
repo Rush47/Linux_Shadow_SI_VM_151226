@@ -42,12 +42,12 @@ export function PolicyPanel({ vpn, telemetry, draft, busy, onEdit, onSave, onRes
   return <>
     <section className="ls-status-panel" aria-label="Stan polityki">
       <div className="ls-status-main">
-        <span className={'ls-status-symbol ' + ('ls-danger')}><StatusIcon size={28} strokeWidth={1.7} aria-hidden="true" /></span>
+        <span className="ls-status-symbol ls-danger"><StatusIcon size={28} strokeWidth={1.7} aria-hidden="true" /></span>
         <div><p className="ls-kicker">POLITYKA DOUBLE VPN</p><h1>Niezweryfikowana</h1></div>
-        <span className={'ls-pill ' + ('ls-neutral')}>Kill switch: niezweryfikowany</span>
+        <span className="ls-pill ls-neutral">Kill switch: niezweryfikowany</span>
       </div>
       {vpn.blockReason && <p className="ls-feedback ls-error" role="alert">{vpn.blockReason}</p>}
-      <div className="ls-host-note"><span className="ls-dot ls-dot-amber" aria-hidden="true" />VPN hosta: niezweryfikowany · {telemetry?.status === 'measured' ? 'odczyt interfejsów' : telemetry?.status === 'unavailable' ? 'brak odpowiedzi VM' : 'brak konfiguracji VM'}</div>
+      <div className="ls-host-note"><span className="ls-dot ls-dot-amber" aria-hidden="true" />VPN hosta: niezweryfikowany · {telemetry?.status === 'measured' ? 'odczyt interfejsów' : telemetry?.status === 'unavailable' ? 'brak odpowiedzi VM' : 'brak konfiguracji VM'}{telemetry?.measuredAt && <> · Pomiar: <time dateTime={telemetry.measuredAt}>{telemetry.measuredAt}</time></>}</div>
     </section>
     <form className="ls-config" onSubmit={onSave}>
       <div className="ls-section-head"><h2>Węzły</h2><span className="ls-muted">Konfiguracja</span></div>
@@ -151,7 +151,7 @@ export default function App() {
   });
   return <main className="ls-shell" aria-busy={busy}>
     <header className="ls-header"><Brand/><div className="ls-toolbar">
-      <button type="button" className="ls-icon-button" title="Odśwież stan" aria-label="Odśwież stan" disabled={busy || dirty} onClick={() => void run(async () => { acceptState(await readState(await shieldFetch('/api/state'))); setNotice('Stan odświeżony.'); })}><RefreshCw size={19}/></button>
+      <button type="button" className="ls-icon-button" title="Odśwież stan" aria-label="Odśwież stan" disabled={busy || dirty} onClick={() => void run(async () => { acceptState(await readState(await shieldFetch('/api/state', { signal: AbortSignal.timeout(35000) }))); setNotice('Stan odświeżony.'); })}><RefreshCw size={19}/></button>
       <button type="button" className="ls-icon-button" title="Wyloguj" aria-label="Wyloguj" disabled={busy} onClick={logout}><LogOut size={19}/></button>
     </div></header>
     <div className="ls-content">
