@@ -3,12 +3,12 @@ import { Shield, ShieldAlert } from 'lucide-react';
 import {
   ensureOperatorShieldSession,
   shieldFetch,
-} from './core/linux-shadow-clientShieldSession';
+} from './core/Linux_Shadow_clientShieldSession';
 import type {
   DoubleVpnPatch,
   VmTransmissionState,
   VpnProtocol,
-} from './types/linux-shadow-transmission';
+} from './types/Linux_Shadow_transmission';
 
 type ApiResult = {
   ok: boolean;
@@ -108,7 +108,7 @@ export default function App() {
         <form onSubmit={login} className="w-full max-w-sm space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-6">
           <div className="flex items-center gap-3">
             <Shield className="h-7 w-7 text-cyan-300" />
-            <h1 className="text-lg font-semibold">Double VPN</h1>
+            <h1 className="text-lg font-semibold">Linux_Shadow · Double VPN</h1>
           </div>
           <p className="text-sm text-slate-400">Panel zarządzania polityką Double VPN. Pozostałe moduły i integracje są wyłączone.</p>
           <input
@@ -139,7 +139,7 @@ export default function App() {
         <header className="flex items-center gap-3">
           {vpn.tunnelActive ? <Shield className="h-8 w-8 text-emerald-400" /> : <ShieldAlert className="h-8 w-8 text-rose-400" />}
           <div>
-            <h1 className="text-xl font-semibold">Double VPN</h1>
+            <h1 className="text-xl font-semibold">Linux_Shadow · Double VPN</h1>
             <p className="text-sm text-slate-400">Pozostałe połączenia i moduły aplikacji są wyłączone.</p>
           </div>
         </header>

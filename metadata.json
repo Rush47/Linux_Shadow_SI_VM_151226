@@ -1,8 +1,6 @@
 {
-  "name": "Linux_Shadow_SI_VM_151226",
-  "description": "System linux shadow binarnoelektryczny w wersji omega ",
+  "name": "Linux_Shadow",
+  "description": "Linux_Shadow — lokalny panel polityki Double VPN",
   "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": []
 }
