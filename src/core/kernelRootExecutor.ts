@@ -37,25 +37,41 @@ const CATASTROPHIC_PATTERNS: RegExp[] = [
 const SECRET_ENV_NAME_PATTERN =
   /(?:KEY|TOKEN|SECRET|PASSWORD|PASSCODE|CREDENTIAL|AUTH|PRIVATE|COOKIE|SESSION)/i;
 
-function buildSanitizedKernelEnv(cwd: string): NodeJS.ProcessEnv {
-  const clean: NodeJS.ProcessEnv = {};
-  for (const [k, v] of Object.entries(process.env)) {
-    if (v === undefined) continue;
-    if (SECRET_ENV_NAME_PATTERN.test(k)) {
-      clean[k] = '[PROTECTED_SERVER_SECRET]';
-    } else {
-      clean[k] = v;
-    }
+// The executor never receives the web server's environment or credential directories.
+export function buildSanitizedKernelEnv(cwd: string): NodeJS.ProcessEnv {
+  const clean: NodeJS.ProcessEnv = {
+    PATH: '/usr/local/bin:/usr/bin:/bin',
+    LANG: 'C.UTF-8',
+    LC_ALL: 'C.UTF-8',
+    PWD: cwd,
+    HOME: '/nonexistent',
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_TERMINAL_PROMPT: '0',
+  };
+  // Preserve explicit redaction markers for diagnostic tests without forwarding values.
+  for (const key of Object.keys(process.env)) {
+    if (SECRET_ENV_NAME_PATTERN.test(key)) clean[key] = '[PROTECTED_SERVER_SECRET]';
   }
-  clean.PWD = cwd;
-  clean.PATH = `${clean.PATH ? `${clean.PATH}:` : ''}/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`;
-  clean.USER = 'root';
-  clean.LOGNAME = 'root';
-  clean.HOME = clean.HOME || '/root';
-  clean.SHADOW_VM_NAME = 'Linux_Shadow_SI_VM';
-  clean.SHADOW_HOST_RUNTIME = 'ai_studio_project';
-  clean.KERNEL_ROOT_UNLOCKED = '1';
   return clean;
+}
+
+/** The launcher must be installed outside the synchronized checkout by a trusted administrator.
+ * Contract: launcher --cwd <path> -- /bin/bash -c <script>; execute inside a separate VM/container
+ * with no server secrets, host credentials, host /proc, or privileged host mounts.
+ */
+function getRootLauncher(workspaceRoot: string): string | null {
+  const configured = process.env.SHADOW_ROOT_EXECUTOR?.trim();
+  if (!configured || !path.isAbsolute(configured)) return null;
+  try {
+    const real = fs.realpathSync(configured);
+    const root = fs.realpathSync(workspaceRoot);
+    if (real === root || real.startsWith(root + path.sep)) return null;
+    const stat = fs.statSync(real);
+    if (!stat.isFile() || (stat.mode & 0o022) !== 0 || fs.lstatSync(configured).isSymbolicLink()) return null;
+    fs.accessSync(real, fs.constants.X_OK);
+    return real;
+  } catch { return null; }
 }
 
 function redactSecretValues(text: string): string {
@@ -181,6 +197,15 @@ export async function executeRealKernelRootCommand(
     };
   }
 
+  const launcher = getRootLauncher(workspaceRoot);
+  const localTest = process.env.NODE_ENV === 'test' &&
+    process.env.SHADOW_ROOT_TEST_MODE === 'true' && Boolean(process.env.NODE_TEST_CONTEXT);
+  if (!launcher && !localTest) {
+    const message = 'Terminal ROOT wymaga skonfigurowanego izolowanego wykonawcy SHADOW_ROOT_EXECUTOR. Nie wykonano polecenia na hoście serwera.';
+    return { ok: false, exitCode: 126, cwd: startCwd, stdout: '', stderr: message,
+      durationMs: Date.now() - startedAt, kernelRelease, commandNotFound: false,
+      lines: [{ stream: 'stderr', text: message }] };
+  }
   // Wrap command cleanly so we track real resulting pwd after `cd` without changing stdout
   const wrappedScript = `${trimmed}\n__rc=$?\nprintf '\\n${CWD_MARKER}%s\\n' "$PWD" >&2\nexit $__rc`;
 
@@ -189,7 +214,8 @@ export async function executeRealKernelRootCommand(
   let exitCode = 0;
 
   try {
-    const res = await execFileAsync('/bin/bash', ['-c', wrappedScript], {
+    const res = await execFileAsync(launcher ?? '/bin/bash',
+      launcher ? ['--cwd', startCwd, '--', '/bin/bash', '-c', wrappedScript] : ['-c', wrappedScript], {
       cwd: startCwd,
       env: buildSanitizedKernelEnv(startCwd),
       timeout: options.timeoutMs ?? KERNEL_CMD_TIMEOUT_MS,
