@@ -152,6 +152,13 @@ app.post('/api/security/shield/session', (req, res) => {
   });
 });
 
+app.delete('/api/security/shield/session', (req, res) => {
+  const session = getSession(req);
+  if (!session) { res.status(403).json({ ok: false }); return; }
+  sessions.delete(session.token);
+  res.status(204).end();
+});
+
 app.get('/api/state', (req, res) => {
   if (!requireSession(req, res)) return;
   res.json({ ok: true, state: vmState });

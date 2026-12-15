@@ -56,3 +56,15 @@ export async function shieldFetch(input: RequestInfo | URL, init?: RequestInit):
   if (response.status === 401 || response.status === 403) activeSession = null;
   return response;
 }
+
+export async function endOperatorShieldSession(): Promise<void> {
+  const session = getOperatorShieldSession();
+  try {
+    if (!session) return;
+    const response = await fetch('/api/security/shield/session', {
+      method: 'DELETE', headers: { 'X-Shadow-Session': session.token },
+      cache: 'no-store', signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok && response.status !== 401 && response.status !== 403) throw new Error('Logout failed.');
+  } finally { activeSession = null; }
+}

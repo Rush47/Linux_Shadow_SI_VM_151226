@@ -4,6 +4,8 @@ Aktualna gałąź `main` zawiera panel WWW do konfiguracji i odczytu **polityki 
 
 > **Zakres:** obecna wersja została wcześniej ograniczona do Double VPN. Czat AI, terminal root, MCP, agenci, modele AI, RAID i wewnętrzny silnik synchronizacji GitHub nie są dostępne w aktualnym `main`. Pełną wcześniejszą wersję zachowano osobno na [linux-shadow-branding](https://github.com/Rush47/Linux_Shadow_SI_VM_151226/tree/linux-shadow-branding). Nie scalaj tej gałęzi automatycznie z aktualnym panelem.
 
+Panel operatora: stan polityki, dwa węzły, jawny zapis zmian, ręczne odświeżenie i wylogowanie. Brak automatycznego odświeżania oraz telemetrii VPN hosta.
+
 ## Uruchomienie lokalne — Debian 13 / Linux
 
 Wymagania: Git, Node.js 22.12+ (zalecana wspierana wersja LTS zgodna z Vite 8), npm lub Bun. Nie uruchamiaj aplikacji jako root. Potrzebny jest dostęp do rejestru pakietów podczas instalacji.

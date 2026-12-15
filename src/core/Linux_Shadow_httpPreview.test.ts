@@ -51,6 +51,8 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     assert.equal(login.status, 200);
     const session = await login.json();
     assert.equal((await get('/api/state', { headers: { 'X-Shadow-Session': session.token } })).status, 200);
+    assert.equal((await get('/api/security/shield/session', { method: 'DELETE', headers: { 'X-Shadow-Session': session.token } })).status, 204);
+    assert.equal((await get('/api/state', { headers: { 'X-Shadow-Session': session.token } })).status, 403);
     assert.equal((await get('/api/health')).status, 200);
   } finally {
     if (child.exitCode === null && child.signalCode === null) {

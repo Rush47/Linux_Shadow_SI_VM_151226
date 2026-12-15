@@ -24,6 +24,7 @@ Przepływ: przeglądarka → kontrola adresu źródłowego → API Express → s
 |---|---|
 | GET /api/health | informacja o działaniu serwera |
 | POST /api/security/shield/session | tworzy sesję (godzina); wymaga Bearer token lub x-admin-token |
+| DELETE /api/security/shield/session | unieważnia bieżącą sesję operatora |
 | GET /api/state | odczyt stanu, wymaga sesji |
 | POST /api/vm/double-vpn | aktualizacja polityki, wymaga sesji |
 | pozostałe /api i /v1 | HTTP 410, wyłączone |
