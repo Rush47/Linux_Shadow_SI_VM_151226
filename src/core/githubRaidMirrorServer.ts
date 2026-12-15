@@ -22,7 +22,6 @@ import {
   DEFAULT_GITHUB_OWNER,
   DEFAULT_GITHUB_REPO_NAME,
   DEFAULT_MIRROR_DIRECTORY,
-  normalizeGithubOwner,
 } from './githubRaidMirror';
 import { isForbiddenSensitivePath, resolveSafeProjectPath } from './nikolaProjectSubagent';
 
@@ -185,7 +184,7 @@ export function computeCanonicalFileSha256(relativePath: string, content: string
 function containsLikelySyncSecret(content: string): boolean {
   return /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----/.test(content) ||
     /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AIza[A-Za-z0-9_-]{35}|sk-(?:proj-)?[A-Za-z0-9_-]{32,})\b/.test(content) ||
-    /\b(?:SHADOW_ADMIN_TOKEN|GITHUB_TOKEN|GEMINI_API_KEY|VAULT_MASTER_KEY)\s*[:=]\s*['"]?[A-Za-z0-9_+/=-]{24,}/i.test(content);
+    /^\s*(?:SHADOW_ADMIN_TOKEN|GITHUB_TOKEN|GEMINI_API_KEY|VAULT_MASTER_KEY)\s*=\s*['"]?[A-Za-z0-9_+/=-]{24,}\s*['"]?\s*$/im.test(content);
 }
 
 function isForbiddenSyncPath(relativePosixPath: string): boolean {
@@ -682,7 +681,7 @@ export function ensureLocalGitRepository(
   trackedCount: number;
   recentCommits: GithubCommitRecord[];
 } {
-  const gitDir = '/tmp/project_linux_client_git_repo.git';
+  const gitDir = path.resolve(workspaceRoot, 'data', 'github-rush47-linux-shadow.git');
   const snapshot = collectTrackedWorkspaceFiles(workspaceRoot);
   const fallbackSha = snapshot.systemChecksumSha256.slice(0, 7);
 
@@ -821,7 +820,7 @@ export async function ensureLocalGitRepositoryAsync(
   trackedCount: number;
   recentCommits: GithubCommitRecord[];
 }> {
-  const gitDir = '/tmp/project_linux_client_git_repo.git';
+  const gitDir = path.resolve(workspaceRoot, 'data', 'github-rush47-linux-shadow.git');
   const snapshot = collectTrackedWorkspaceFiles(workspaceRoot);
   const fallbackSha = snapshot.systemChecksumSha256.slice(0, 7);
 
@@ -1257,7 +1256,7 @@ export async function syncGithubProjectLinuxClientBidirectional(
   return withGithubSyncLock(async () => {
     const workspaceRoot = options.workspaceRoot ?? process.cwd();
     const nowIso = options.nowIso ?? new Date().toISOString();
-    const fetchFn = options.fetchImpl ?? fetch;
+    const fetchFn: typeof fetch = (input, init) => (options.fetchImpl ?? fetch)(input, { ...init, redirect: 'error' });
     const envInfo = readServerGithubToken(Boolean(state.localLockdown?.active));
     const token = state.localLockdown?.active ? null :
       options.tokenOverride !== undefined ? options.tokenOverride : envInfo.token;
@@ -1357,7 +1356,7 @@ export async function syncGithubProjectLinuxClientBidirectional(
       Accept: 'application/vnd.github+json',
       Authorization: `Bearer ${token}`,
       'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'Linux-Shadow-SI-VM-Project-Linux-Client-Sync',
+      'User-Agent': 'Linux-Shadow-SI-VM-151226-Sync',
       'Content-Type': 'application/json',
     };
 
@@ -1521,7 +1520,8 @@ export async function syncGithubProjectLinuxClientBidirectional(
           if (updateRefRes.ok) {
             // Confirm remote branch HEAD SHA after push
             const verifiedSha = await fetchRemoteHeadSha(targetBranch);
-            const resolvedSha = verifiedSha || newCommitSha;
+            if (!verifiedSha) throw new Error('Nie potwierdzono zdalnego HEAD po push.');
+            const resolvedSha = verifiedSha;
             if (verifiedSha && verifiedSha !== newCommitSha) {
               throw new Error(
                 `Weryfikacja zdalnego SHA po push nie powiodła się (oczekiwano ${newCommitSha.slice(0, 7)}, wykryto ${verifiedSha.slice(0, 7)}).`
@@ -1583,7 +1583,8 @@ export async function syncGithubProjectLinuxClientBidirectional(
           throw new Error('Nie udało się sfinalizować bezkolizyjnego push na gałąź main.');
         }
       } else if (remoteHeadSha) {
-        confirmedRemoteSha = (await fetchRemoteHeadSha(targetBranch)) || remoteHeadSha;
+        confirmedRemoteSha = await fetchRemoteHeadSha(targetBranch);
+        if (!confirmedRemoteSha || confirmedRemoteSha !== remoteHeadSha) throw new Error('Zdalny HEAD zmienił się lub jest niedostępny; ponów synchronizację.');
       }
 
       writeLastSyncedBlobsManifest(workspaceRoot, {
@@ -1761,7 +1762,7 @@ export async function checkAutomaticGithubSyncNeeded(
   } = {}
 ): Promise<{ needed: boolean; reason: string }> {
   const workspaceRoot = options.workspaceRoot ?? process.cwd();
-  const fetchFn = options.fetchImpl ?? fetch;
+  const fetchFn: typeof fetch = (input, init) => (options.fetchImpl ?? fetch)(input, { ...init, redirect: 'error' });
   const envInfo = readServerGithubToken(Boolean(state.localLockdown?.active));
   if (!envInfo.configured || !envInfo.token) {
     return { needed: false, reason: 'no_token_or_airgap' };
@@ -1804,7 +1805,7 @@ export async function checkAutomaticGithubSyncNeeded(
           Accept: 'application/vnd.github+json',
           Authorization: `Bearer ${envInfo.token}`,
           'X-GitHub-Api-Version': '2022-11-28',
-          'User-Agent': 'Linux-Shadow-SI-VM-Project-Linux-Client-Sync',
+          'User-Agent': 'Linux-Shadow-SI-VM-151226-Sync',
         },
       }
     );
