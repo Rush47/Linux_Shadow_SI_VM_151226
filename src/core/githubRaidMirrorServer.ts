@@ -182,8 +182,16 @@ export function computeCanonicalFileSha256(relativePath: string, content: string
   return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
 }
 
+function containsLikelySyncSecret(content: string): boolean {
+  return /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----/.test(content) ||
+    /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AIza[A-Za-z0-9_-]{35}|sk-(?:proj-)?[A-Za-z0-9_-]{32,})\b/.test(content) ||
+    /\b(?:SHADOW_ADMIN_TOKEN|GITHUB_TOKEN|GEMINI_API_KEY|VAULT_MASTER_KEY)\s*[:=]\s*['"]?[A-Za-z0-9_+/=-]{24,}/i.test(content);
+}
+
 function isForbiddenSyncPath(relativePosixPath: string): boolean {
   const clean = relativePosixPath.replace(/\\/g, '/').replace(/^\/+/, '');
+  // Runtime state, credential directories and conflict backups are never transferred.
+  if (/^(?:data\/|public\/assets\/aistudio\/)/i.test(clean) || /(?:^|\/)(?:\.codex|\.ssh|\.gnupg)(?:\/|$)/i.test(clean) || /\.remote-conflict-/i.test(clean)) return true;
   if (clean === '.env.example') {
     return false;
   }
@@ -309,10 +317,13 @@ export function collectTrackedWorkspaceFiles(workspaceRoot: string): {
     if (/\.remote-conflict-[a-f0-9]+/i.test(cleanRel)) return;
     const full = path.join(baseDir, cleanRel);
     try {
-      if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return;
-      const stat = fs.statSync(full);
+      const safe = resolveSafeProjectPath(baseDir, cleanRel);
+      if (!safe.ok) return;
+      const stat = fs.lstatSync(full);
+      if (!stat.isFile() || stat.isSymbolicLink()) return;
       if (stat.size > 1200 * 1024) return;
       const content = fs.readFileSync(full, 'utf8');
+      if (containsLikelySyncSecret(content)) throw new Error('Potential secret blocked in ' + cleanRel);
       const sha256 = crypto.createHash('sha256').update(content, 'utf8').digest('hex');
       const canonicalSha256 = computeCanonicalFileSha256(cleanRel, content);
       collected.push({
@@ -977,7 +988,7 @@ async function pullRemoteTreeWithConflictMerge(params: {
   const treeItems = Array.isArray(treeData.tree) ? treeData.tree : [];
 
   for (const item of treeItems) {
-    if (item.type !== 'blob' || !item.path || !item.sha) continue;
+    if (item.type !== 'blob' || !item.path || !item.sha || (item as { mode?: string }).mode === '120000') continue;
     remoteBlobShaByPath.set(item.path, item.sha);
     if ((item.size ?? 0) > 900 * 1024) continue;
     const safe = resolveSafeProjectPath(workspaceRoot, item.path);
@@ -1057,7 +1068,9 @@ async function pullRemoteTreeWithConflictMerge(params: {
       blobData.encoding === 'base64'
         ? Buffer.from(blobData.content.replace(/\n/g, ''), 'base64')
         : Buffer.from(blobData.content, 'utf8');
+    if (decodedBuf.length > 900 * 1024 || computeGitBlobSha1Buffer(decodedBuf) !== item.sha) continue;
     const decoded = decodedBuf.toString('utf8');
+    if (containsLikelySyncSecret(decoded)) continue;
 
     const remoteSha256 = crypto.createHash('sha256').update(decodedBuf).digest('hex');
 
