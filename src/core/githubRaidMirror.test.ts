@@ -71,10 +71,10 @@ test('updateVmNexusNodeModeInState and spawnVmNexusNodeInState update VM_Nexus_C
   assert.equal(spawnedRes.node.id, 'VM_Mitek_1_Mirror_07');
 });
 
-test('createInitialGithubSyncState and applyGithubConfigPatch lock exclusively to bidirectional Project_linux_client with u6930438163-code', () => {
+test('createInitialGithubSyncState and applyGithubConfigPatch lock exclusively to bidirectional Linux_Shadow_SI_VM_151226 with Rush47', () => {
   const gh = createInitialGithubSyncState('2026-12-07T03:00:00.000Z', false, 'u6930438163');
-  assert.equal(gh.owner, 'u6930438163-code');
-  assert.equal(gh.repoName, 'Project_linux_client');
+  assert.equal(gh.owner, 'Rush47');
+  assert.equal(gh.repoName, 'Linux_Shadow_SI_VM_151226');
   assert.equal(gh.secretEnvVarName, 'GITHUB_TOKEN');
   assert.equal(gh.syncMode, 'bidirectional');
   assert.equal(gh.autoSyncOnSystemSync, true);
@@ -87,6 +87,9 @@ test('createInitialGithubSyncState and applyGithubConfigPatch lock exclusively t
     '2026-12-07T03:04:00.000Z'
   );
   assert.equal(rejectedOtherRepo.ok, false);
+  assert.equal(applyGithubConfigPatch(base, { owner: 'other-owner' }, true).ok, false);
+  assert.equal(applyGithubConfigPatch(base, { branch: 'dev' }, true).ok, false);
+  assert.equal(applyGithubConfigPatch(base, { autoSyncOnSystemSync: false }, true).ok, false);
 
   const rejectedOneWay = applyGithubConfigPatch(
     base,
@@ -99,8 +102,8 @@ test('createInitialGithubSyncState and applyGithubConfigPatch lock exclusively t
   const patchedRes = applyGithubConfigPatch(
     base,
     {
-      repoName: 'Project_linux_client',
-      owner: 'u6930438163-code',
+      repoName: 'Linux_Shadow_SI_VM_151226',
+      owner: 'Rush47',
       branch: 'main',
       syncMode: 'bidirectional',
       autoSyncOnSystemSync: true,
@@ -110,11 +113,11 @@ test('createInitialGithubSyncState and applyGithubConfigPatch lock exclusively t
   );
   assert.equal(patchedRes.ok, true);
   if (!patchedRes.ok) return;
-  assert.equal(patchedRes.state.githubSync.owner, 'u6930438163-code');
-  assert.equal(patchedRes.state.githubSync.repoName, 'Project_linux_client');
+  assert.equal(patchedRes.state.githubSync.owner, 'Rush47');
+  assert.equal(patchedRes.state.githubSync.repoName, 'Linux_Shadow_SI_VM_151226');
   assert.equal(
     patchedRes.state.githubSync.remoteUrl,
-    'https://github.com/u6930438163-code/Project_linux_client.git'
+    'https://github.com/Rush47/Linux_Shadow_SI_VM_151226.git'
   );
 });
 
@@ -124,7 +127,7 @@ test('syncGithubProjectLinuxClientBidirectional pulls, pushes with force:false, 
   try {
     fs.mkdirSync(path.join(tmpRoot, 'src'), { recursive: true });
     fs.writeFileSync(path.join(tmpRoot, 'package.json'), JSON.stringify({ name: 'test-client' }), 'utf8');
-    fs.writeFileSync(path.join(tmpRoot, '.env.example'), 'PORT=3000\nGITHUB_OWNER=u6930438163-code\nGITHUB_REPO=Project_linux_client\nGITHUB_BRANCH=main\n', 'utf8');
+    fs.writeFileSync(path.join(tmpRoot, '.env.example'), 'PORT=3000\nGITHUB_OWNER=Rush47\nGITHUB_REPO=Linux_Shadow_SI_VM_151226\nGITHUB_BRANCH=main\n', 'utf8');
     fs.writeFileSync(path.join(tmpRoot, '.env'), 'GITHUB_TOKEN=super_secret_should_never_sync\n', 'utf8');
     fs.mkdirSync(path.join(tmpRoot, 'data'), { recursive: true });
     fs.writeFileSync(path.join(tmpRoot, 'data', 'shadow-si-state.json'), '{"private":"local-only"}', 'utf8');
@@ -140,12 +143,12 @@ test('syncGithubProjectLinuxClientBidirectional pulls, pushes with force:false, 
       const url = String(input);
       requestedUrls.push(`${init?.method ?? 'GET'} ${url}`);
       if (url === 'https://api.github.com/user') {
-        return new Response(JSON.stringify({ login: 'u6930438163-code' }), { status: 200 });
+        return new Response(JSON.stringify({ login: 'Rush47' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226') {
         return new Response(JSON.stringify({ default_branch: 'main' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client/git/ref/heads/main') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226/git/ref/heads/main') {
         return new Response(JSON.stringify({ object: { sha: currentRemoteSha } }), { status: 200 });
       }
       if (url.includes('/git/trees/remotehash001?recursive=1')) {
@@ -203,13 +206,13 @@ test('syncGithubProjectLinuxClientBidirectional pulls, pushes with force:false, 
     assert.ok(uploadedTreePaths.includes('.env.example'));
     assert.ok(!uploadedTreePaths.includes('.env'));
     assert.ok(!uploadedTreePaths.some(p => p.startsWith('data/')));
-    assert.equal(res.state.githubSync.owner, 'u6930438163-code');
-    assert.equal(res.state.githubSync.repoName, 'Project_linux_client');
+    assert.equal(res.state.githubSync.owner, 'Rush47');
+    assert.equal(res.state.githubSync.repoName, 'Linux_Shadow_SI_VM_151226');
     assert.equal(res.state.githubSync.syncMode, 'bidirectional');
     assert.equal(res.state.githubSync.syncPhase, 'SYNCED_REMOTE');
     assert.equal(res.state.githubSync.lastSyncStatus, 'SYNCED_BIDIRECTIONAL');
     assert.ok(fs.existsSync(path.join(tmpRoot, 'src', 'remote_only.ts')));
-    assert.ok(requestedUrls.every((u) => u.includes('/u6930438163-code/') || u.endsWith('/user')));
+    assert.ok(requestedUrls.every((u) => u.includes('/Rush47/') || u.endsWith('/user')));
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
@@ -242,12 +245,12 @@ test('checkAutomaticGithubSyncNeeded ignores timestamp-only changes and conflict
     const mockFetch: typeof fetch = async (input, init) => {
       const url = String(input);
       if (url === 'https://api.github.com/user') {
-        return new Response(JSON.stringify({ login: 'u6930438163-code' }), { status: 200 });
+        return new Response(JSON.stringify({ login: 'Rush47' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226') {
         return new Response(JSON.stringify({ default_branch: 'main' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client/git/ref/heads/main') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226/git/ref/heads/main') {
         return new Response(JSON.stringify({ object: { sha: remoteHead } }), { status: 200 });
       }
       if (url.includes(`/git/trees/head-v1?recursive=1`)) {
@@ -450,12 +453,12 @@ test('syncGithubProjectLinuxClientBidirectional skips false .remote-conflict bac
     const mockFetch: typeof fetch = async (input, init) => {
       const url = String(input);
       if (url === 'https://api.github.com/user') {
-        return new Response(JSON.stringify({ login: 'u6930438163-code' }), { status: 200 });
+        return new Response(JSON.stringify({ login: 'Rush47' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226') {
         return new Response(JSON.stringify({ default_branch: 'main' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client/git/ref/heads/main') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226/git/ref/heads/main') {
         return new Response(JSON.stringify({ object: { sha: remoteHead } }), { status: 200 });
       }
       if (url.includes(`/git/trees/${remoteHead}?recursive=1`)) {
@@ -563,12 +566,12 @@ test('syncGithubProjectLinuxClientBidirectional skips identical non-tracked file
     const mockFetch: typeof fetch = async (input) => {
       const url = String(input);
       if (url === 'https://api.github.com/user') {
-        return new Response(JSON.stringify({ login: 'u6930438163-code' }), { status: 200 });
+        return new Response(JSON.stringify({ login: 'Rush47' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226') {
         return new Response(JSON.stringify({ default_branch: 'main' }), { status: 200 });
       }
-      if (url === 'https://api.github.com/repos/u6930438163-code/Project_linux_client/git/ref/heads/main') {
+      if (url === 'https://api.github.com/repos/Rush47/Linux_Shadow_SI_VM_151226/git/ref/heads/main') {
         return new Response(JSON.stringify({ object: { sha: 'head-nontracked-1' } }), { status: 200 });
       }
       if (url.includes('/git/trees/head-nontracked-1?recursive=1')) {
