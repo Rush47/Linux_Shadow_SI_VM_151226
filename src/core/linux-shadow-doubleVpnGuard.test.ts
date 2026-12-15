@@ -4,7 +4,7 @@ import {
   applyDoubleVpnPatch,
   createInitialDoubleVpnPolicy,
   evaluateDoubleVpnGate,
-} from './doubleVpnGuard.ts';
+} from './linux-shadow-doubleVpnGuard.ts';
 
 test('Double VPN policy accepts two different connected hops', () => {
   const policy = createInitialDoubleVpnPolicy();
