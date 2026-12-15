@@ -4215,6 +4215,7 @@ const clients = new Map<
 
 function sendWs(ws: WebSocket, message: WsServerMessage): void {
   if (ws.readyState === WebSocket.OPEN) {
+    if (ws.bufferedAmount > 8 * 1024 * 1024) { ws.close(1013, 'Slow consumer'); return; }
     ws.send(JSON.stringify(message));
   }
 }
@@ -4223,6 +4224,7 @@ function broadcastWs(message: WsServerMessage): void {
   const payload = JSON.stringify(message);
   for (const ws of clients.keys()) {
     if (ws.readyState === WebSocket.OPEN) {
+      if (ws.bufferedAmount > 8 * 1024 * 1024) { ws.close(1013, 'Slow consumer'); continue; }
       ws.send(payload);
     }
   }
