@@ -554,34 +554,17 @@ function timingSafeTextEqual(a: string, b: string): boolean {
 
 function isAuthorizedAdminRequest(req: express.Request): boolean {
   const expected = process.env.SHADOW_ADMIN_TOKEN?.trim();
-  const auth = req.header('authorization') ?? '';
   if (expected) {
-    if (
-      timingSafeTextEqual(auth, `Bearer ${expected}`) ||
-      timingSafeTextEqual(req.header('x-admin-token') ?? '', expected)
-    ) {
-      return true;
-    }
+    return timingSafeTextEqual(req.header('authorization') ?? '', `Bearer ${expected}`) ||
+      timingSafeTextEqual(req.header('x-admin-token') ?? '', expected);
   }
-
+  // Development-only local bootstrap. Headers alone never establish identity.
+  if (process.env.SHADOW_ALLOW_LOCAL_BOOTSTRAP !== 'true') return false;
+  const bindHost = CLI_HOST || process.env.HOST?.trim() || '127.0.0.1';
+  if (!['127.0.0.1', '::1', 'localhost'].includes(bindHost)) return false;
   const proxied = ['forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip'].some((key) => req.headers[key] !== undefined);
-  if (isDirectLoopbackRequest(req.socket.remoteAddress, req.headers.host, proxied)) {
-    return true;
-  }
-
-  const originHeader = typeof req.headers.origin === 'string' ? req.headers.origin : (typeof req.headers.referer === 'string' ? req.headers.referer : '');
-  if (originHeader && isTrustedLocalWebSocketOrigin(originHeader, req.headers.host, PORT, req.headers['x-forwarded-host'])) {
-    return true;
-  }
-
-  const cleanHost = (req.headers.host || '').toLowerCase().split(':')[0];
-  if (['localhost', '127.0.0.1', '0.0.0.0'].includes(cleanHost) || cleanHost.endsWith('.run.app')) {
-    return true;
-  }
-
-  return false;
+  return isDirectLoopbackRequest(req.socket.remoteAddress, req.headers.host, proxied);
 }
-
 
 async function isSafeRemoteServerUrl(rawUrl: unknown): Promise<boolean> {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return true;
@@ -4365,7 +4348,7 @@ async function synchronizeSystemWithAutoRoot(
 
 async function startServer(): Promise<void> {
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', process.env.SHADOW_TRUST_PROXY === 'loopback' ? 'loopback' : false);
   app.disable('x-powered-by');
   const sessionSecretSeed =
     process.env.SHADOW_SESSION_SECRET?.trim() ||
@@ -11675,7 +11658,7 @@ async function startServer(): Promise<void> {
         {
           phase: '5. Tarcza Serwera & Zależności',
           status: 'VERIFIED',
-          detail: `Ocena ochrony ${postureAfter.scorePct}% · Nagłówki HTTP + CSP + limity HTTP/WebSocket + 0 podatności w ${securityTracker.metrics.dependencyAuditPackagesChecked} pakietach.`,
+          detail: `Ocena ochrony ${postureAfter.scorePct}% · Nagłówki HTTP + CSP + limity HTTP/WebSocket + wynik skanowania CVE wymaga odczytu raportu CI.`,
         },
       ],
       summary: `Super-Misja Subagenta Linux_Shadow_SI_VM zakończona sukcesem (${postureAfter.scorePct}% ochrony, ${totalRecords} rekordów w 8 bazach, Abarkus Gen #${sealedAb.evolution.generation}, mostek ${targetBus} zweryfikowany kryptograficznie).`,
@@ -12759,7 +12742,7 @@ export function injectQuery(url) {
   const readWsSessionToken = (req: http.IncomingMessage): string | undefined => {
     const protocols = String(req.headers['sec-websocket-protocol'] ?? '').split(',').map((p) => p.trim());
     const token = protocols.find((p) => p.startsWith('shadow-token.'))?.slice('shadow-token.'.length);
-    return token || new URL(req.url || '/', 'http://localhost').searchParams.get('st') || undefined;
+    return token || undefined;
   };
   const httpServer = http.createServer(app);
   const wss = new WebSocketServer({
@@ -12923,7 +12906,26 @@ export function injectQuery(url) {
       broadcastWs({ type: 'presence:update', operators: vmState.operators });
     }
 
+    const isCurrentWsAuthorized = (): boolean => {
+      const currentAdmin = process.env.SHADOW_ADMIN_TOKEN?.trim();
+      if (currentAdmin && rawAdminHeader && timingSafeTextEqual(rawAdminHeader, currentAdmin)) {
+        return !securityTracker.antiEavesdropShield.isExclusiveLockActive();
+      }
+      const checked = securityTracker.antiEavesdropShield.verifySessionToken(readWsSessionToken(req), Date.now(), { userAgent: wsUa });
+      return Boolean(checked.valid && checked.session &&
+        securityTracker.antiEavesdropShield.isSessionAllowedUnderLock(checked.session.sessionId));
+    };
+    const wsAuthTimer = setInterval(() => {
+      if (!isCurrentWsAuthorized()) ws.close(4403, 'Session expired or revoked');
+    }, 5000);
+    wsAuthTimer.unref();
+    ws.once('close', () => clearInterval(wsAuthTimer));
+
     ws.on('message', (raw) => {
+      if (!isCurrentWsAuthorized()) {
+        ws.close(4403, 'Session expired or revoked');
+        return;
+      }
       securityTracker.metrics.wsFramesInspected += 1;
       const rateDecision = securityTracker.wsGuard.checkSocket(ws);
       if (!rateDecision.allowed) {
@@ -12970,7 +12972,7 @@ export function injectQuery(url) {
         securityTracker.metrics.wsUnauthorizedClosed += 1;
         sendWs(ws, {
           type: 'error',
-          message: 'Operacja WebSocket odrzucona: wymagana uwierzytelniona sesja operatora (?st=).',
+          message: 'Operacja WebSocket odrzucona: wymagana uwierzytelniona sesja operatora.',
         });
         return;
       }
@@ -14036,7 +14038,10 @@ export function injectQuery(url) {
     // fs.watch optional if host kernel limits inotify watches
   }
 
-  const listenHost = CLI_HOST || process.env.HOST?.trim() || '0.0.0.0';
+  const listenHost = CLI_HOST || process.env.HOST?.trim() || '127.0.0.1';
+  if (!['127.0.0.1', '::1', 'localhost'].includes(listenHost) && !process.env.SHADOW_ADMIN_TOKEN?.trim()) {
+    throw new Error('Remote binding requires SHADOW_ADMIN_TOKEN.');
+  }
   httpServer.listen(PORT, listenHost, () => {
     console.log(
       `[orbital_station] Live Transmission Server listening on http://${listenHost}:${PORT} (WS: /ws/live-transmission -> ${vmState.endpoint.vmName})`
