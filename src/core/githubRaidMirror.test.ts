@@ -23,7 +23,7 @@ test('Linux_Shadow_SI_VM host is migrated to spaceship Mitek_1 with identical in
   assert.equal(state.endpoint.vmName, 'Linux_Shadow_SI_VM');
   assert.equal(state.endpoint.ipAddress, '127.0.0.1');
   assert.equal(state.endpoint.remoteWsUrl, 'ws://localhost:3000/ws/live-transmission');
-  assert.ok(state.endpoint.engineName.includes('Unreal Engine 5.6 Enterprise Apex'));
+  assert.ok(state.endpoint.engineName.includes('Holo-Sphere Nexus'));
   assert.ok(state.endpoint.engineName.includes('Mitek_1'));
 });
 
@@ -119,13 +119,15 @@ test('createInitialGithubSyncState and applyGithubConfigPatch lock exclusively t
 });
 
 test('syncGithubProjectLinuxClientBidirectional pulls, pushes with force:false, and confirms remote SHA', async () => {
-  const { syncGithubProjectLinuxClientBidirectional } = await import('./githubRaidMirrorServer.ts');
+  const { syncGithubProjectLinuxClientBidirectional, computeGitBlobSha1 } = await import('./githubRaidMirrorServer.ts');
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-project-linux-client-'));
   try {
     fs.mkdirSync(path.join(tmpRoot, 'src'), { recursive: true });
     fs.writeFileSync(path.join(tmpRoot, 'package.json'), JSON.stringify({ name: 'test-client' }), 'utf8');
     fs.writeFileSync(path.join(tmpRoot, '.env.example'), 'PORT=3000\nGITHUB_OWNER=u6930438163-code\nGITHUB_REPO=Project_linux_client\nGITHUB_BRANCH=main\n', 'utf8');
     fs.writeFileSync(path.join(tmpRoot, '.env'), 'GITHUB_TOKEN=super_secret_should_never_sync\n', 'utf8');
+    fs.mkdirSync(path.join(tmpRoot, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(tmpRoot, 'data', 'shadow-si-state.json'), '{"private":"local-only"}', 'utf8');
     fs.writeFileSync(path.join(tmpRoot, 'src', 'local.ts'), 'export const localVal = 1;\n', 'utf8');
 
     const requestedUrls: string[] = [];
@@ -133,6 +135,7 @@ test('syncGithubProjectLinuxClientBidirectional pulls, pushes with force:false, 
     const sentPatches: Array<{ sha?: string; force?: boolean }> = [];
     let currentRemoteSha = 'remotehash001';
     const mockRemoteFile = 'export const fromRemote = true;\n';
+    const mockRemoteSha = computeGitBlobSha1(mockRemoteFile);
     const mockFetch: typeof fetch = async (input, init) => {
       const url = String(input);
       requestedUrls.push(`${init?.method ?? 'GET'} ${url}`);
@@ -149,13 +152,13 @@ test('syncGithubProjectLinuxClientBidirectional pulls, pushes with force:false, 
         return new Response(
           JSON.stringify({
             tree: [
-              { path: 'src/remote_only.ts', type: 'blob', sha: 'remoteblobsha1', size: mockRemoteFile.length },
+              { path: 'src/remote_only.ts', type: 'blob', sha: mockRemoteSha, size: mockRemoteFile.length },
             ],
           }),
           { status: 200 }
         );
       }
-      if (url.endsWith('/git/blobs/remoteblobsha1')) {
+      if (url.endsWith(`/git/blobs/${mockRemoteSha}`)) {
         return new Response(
           JSON.stringify({
             content: Buffer.from(mockRemoteFile, 'utf8').toString('base64'),
@@ -199,6 +202,7 @@ test('syncGithubProjectLinuxClientBidirectional pulls, pushes with force:false, 
     assert.equal(sentPatches[0]?.force, false);
     assert.ok(uploadedTreePaths.includes('.env.example'));
     assert.ok(!uploadedTreePaths.includes('.env'));
+    assert.ok(!uploadedTreePaths.some(p => p.startsWith('data/')));
     assert.equal(res.state.githubSync.owner, 'u6930438163-code');
     assert.equal(res.state.githubSync.repoName, 'Project_linux_client');
     assert.equal(res.state.githubSync.syncMode, 'bidirectional');
