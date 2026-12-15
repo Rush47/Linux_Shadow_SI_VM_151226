@@ -89,14 +89,14 @@ describe('chatLiveSyncEngine', () => {
     assert.equal(clearRes.state.mitek1Abarkus?.records.length ?? 0, prevAbarkusCount);
 
     const ghRes = applyChatLiveSystemDeployment(initial, {
-      userText: 'Synchronizuj obustronnie z githubem u6930438163-code/Project_linux_client automatycznie na żywo',
+      userText: 'Synchronizuj obustronnie z githubem Rush47/Linux_Shadow_SI_VM_151226 automatycznie na żywo',
       replyText: 'Uruchamiam synchronizację.',
       nowIso: '2026-12-14T19:31:00.000Z',
     });
     assert.equal(ghRes.intent.githubSyncRequested, true);
     assert.equal(ghRes.shouldSynchronize, true);
-    assert.equal(ghRes.state.githubSync.owner, 'u6930438163-code');
-    assert.equal(ghRes.state.githubSync.repoName, 'Project_linux_client');
+    assert.equal(ghRes.state.githubSync.owner, 'Rush47');
+    assert.equal(ghRes.state.githubSync.repoName, 'Linux_Shadow_SI_VM_151226');
     assert.equal(ghRes.state.githubSync.branch, 'main');
     assert.equal(ghRes.state.githubSync.syncMode, 'bidirectional');
     assert.equal(ghRes.state.githubSync.autoSyncOnSystemSync, true);
