@@ -51,7 +51,7 @@ const SYNC_INTENT_REGEX =
   /\b(synchroniz\w*|sync\b|w[łl][ąa]cz\w*\s+synchroniz\w*|od[śs]wie[żz]\w*\s+(system|stan|statystyk\w*|baz\w*)|sp[oó]jno[śs][ćc]\w*|wdra[żz]a[łl]\w*\s+si[ęe]\s+na\s+[żz]ywo|na\s+[żz]ywo|poleceni[ae]\s+root|przetwarza[łl]\w*\s+poleceni\w*|misj[aeę]\s+dla\s+subagenta)\b/i;
 
 const GITHUB_SYNC_INTENT_REGEX =
-  /(?:github\w*|git[-\s]?hub\w*|project_linux_client|u6930438163-code)/i;
+  /(?:github\w*|git[-\s]?hub\w*|linux_shadow_si_vm_151226|Rush47)/i;
 
 const DEPLOY_INTENT_REGEX =
   /(wdro[żz]\w*|wdra[żz]an\w*|now[ąae]\s+wersj\w*|linux_shadow_signal|binarno[-\s]?elektryczn\w*|aktualizacj\w*|zaktualizuj\w*|upgrade\w*|zastosuj\w*|wgraj\w*|zainstaluj\w*|ewolu\w*|sferyczn\w*\s+wielow[ąa]tkowo[śs]\w*|gen[_\s#-]*7[_\s-]*spherical|omega[-\s]?shield|moi-01|zapisz\s+[\w\sąćęłńóśźż-]{0,30}(wz[oó]r|baz|matryc|system|parametr|zmian)|dodaj\s+[\w\sąćęłńóśźż-]{0,30}(wz[oó]r|rekord|modu[łl]|funkcj)|prze[łl][ąa]cz\s+[\w\sąćęłńóśźż-]{0,30}(rdze[ńn]|silnik|tryb|matryc|system)|zmie[ńn]\s+[\w\sąćęłńóśźż-]{0,30}(vcpu|ram|vram|zasob|parametr|matryc|rdze[ńn]|tryb)|ustaw\s+[\w\sąćęłńóśźż-]{0,30}(vcpu|ram|vram|zasob|parametr|pr[oó]g|fitness))/i;
