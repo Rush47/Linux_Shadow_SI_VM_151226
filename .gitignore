@@ -7,3 +7,12 @@ coverage/
 .env*
 !.env.example
 data/
+
+# Local credential and sync artifacts
+*.remote-conflict-*
+*.pem
+*.key
+*.p12
+*.pfx
+.codex/
+.ssh/
