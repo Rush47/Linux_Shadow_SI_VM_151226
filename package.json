@@ -11,9 +11,10 @@
     "clean": "rm -rf dist",
     "test": "node --import tsx --test src/core/*.test.ts",
     "lint": "tsc --noEmit",
-    "check": "npm run lint && npm test && npm run build && npm run test:preview",
+    "check": "npm run verify:locks && npm run lint && npm test && npm run build && npm run test:preview",
     "token:operator": "node --env-file-if-exists=.env --import tsx scripts/Linux_Shadow_operatorToken.ts",
-    "test:preview": "SHADOW_TEST_BUILT_PREVIEW=1 node --import tsx --test src/core/Linux_Shadow_httpPreview.test.ts"
+    "test:preview": "SHADOW_TEST_BUILT_PREVIEW=1 node --import tsx --test src/core/Linux_Shadow_httpPreview.test.ts",
+    "verify:locks": "node scripts/Linux_Shadow_verifyLocks.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^6.3.1",

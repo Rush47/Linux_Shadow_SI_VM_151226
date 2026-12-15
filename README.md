@@ -82,3 +82,5 @@ Kod i wyniki GitHub Actions nie potwierdzają działania na konkretnym hoście a
 [Odczyt rzeczywistego stanu Mitek_1](docs/Linux_Shadow_Mitek1.md).
 
 Dodatkowe zabezpieczenia: domyślny dostęp tylko z loopback, prywatny atomowy zapis stanu, odrębny token ROOT i pin SHA-256 wykonawcy VM. Instrukcje w [Linux_Shadow_ROOT.md](docs/Linux_Shadow_ROOT.md) i [SECURITY.md](SECURITY.md).
+
+Kontrola łańcucha dostaw: `npm run verify:locks`. CI używa przypiętych wersji GitHub Actions i Bun oraz instaluje pakiety bez skryptów instalacyjnych. Oba lockfile muszą być aktualizowane jednocześnie.
