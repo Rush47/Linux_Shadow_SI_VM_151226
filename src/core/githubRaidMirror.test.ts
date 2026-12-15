@@ -71,6 +71,22 @@ test('updateVmNexusNodeModeInState and spawnVmNexusNodeInState update VM_Nexus_C
   assert.equal(spawnedRes.node.id, 'VM_Mitek_1_Mirror_07');
 });
 
+test('a configured GitHub token is not proof of authentication or synchronization', () => {
+  for (const tokenConfigured of [false, true]) {
+    const gh = createInitialGithubSyncState('2026-12-15T00:00:00.000Z', tokenConfigured);
+    assert.equal(gh.tokenConfiguredInSecrets, tokenConfigured);
+    assert.equal(gh.authenticatedUser, null);
+    assert.equal(gh.localGitInitialized, false);
+    assert.equal(gh.remoteHeadSha, null);
+    assert.equal(gh.lastRemoteConfirmedAt, null);
+    assert.equal(gh.lastSyncAt, null);
+    assert.equal(gh.syncPhase, 'PENDING_REMOTE');
+    assert.notEqual(gh.lastSyncStatus, 'SYNCED_BIDIRECTIONAL');
+    assert.deepEqual(gh.commits, []);
+    assert.deepEqual(gh.history, []);
+  }
+});
+
 test('createInitialGithubSyncState and applyGithubConfigPatch lock exclusively to bidirectional Linux_Shadow_SI_VM_151226 with Rush47', () => {
   const gh = createInitialGithubSyncState('2026-12-07T03:00:00.000Z', false, 'u6930438163');
   assert.equal(gh.owner, 'Rush47');
