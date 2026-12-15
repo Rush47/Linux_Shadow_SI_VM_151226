@@ -34,3 +34,7 @@ Sesje: tokeny są przechowywane wyłącznie jako SHA-256 po stronie serwera; mak
 ## Łańcuch dostaw
 
 CI przypina bezpośrednio używane GitHub Actions do pełnych SHA commitów i Bun do wersji 1.4.5. Przed instalacją skrypt verify:locks sprawdza zgodność manifestu, wersji i SHA-512 w obu lockfile, dopuszczając wyłącznie oficjalny rejestr npm. CI instaluje pakiety bez skryptów cyklu życia; testy kompilacji potwierdzają zgodność. Nie oznacza to niezależnego audytu kodu wszystkich pakietów ani blokady zmian w samym repozytorium. Aktualizacje pinów i obu lockfile muszą być przeglądane razem.
+
+## Ograniczenia zasobów i publikacji
+
+API ma lokalny budżet 180 żądań na adres i 1200 łącznie na minutę, maksymalnie 1024 źródła, do 32 jednocześnie obsługiwanych odpowiedzi oraz limit 256 połączeń TCP na proces. Odrzucane są skompresowane ciała JSON i nieznane pola żądania ROOT. Limit może objąć wszystkich klientów za wspólnym proxy; restart resetuje budżety. Nie zastępuje ochrony DDoS przed proxy/firewallem. Serwer publikuje wyłącznie migawkę index.html oraz zwykłych plików JS/CSS w dist/assets (maks. 256 plików, 32 MiB łącznie, 16 MiB na plik). Nie publikuje dowiązań, map źródeł, innych plików, ani plików dodanych po starcie. Zmiana builda wymaga kontrolowanego restartu. Migawka nie stanowi kryptograficznego dowodu pochodzenia builda.

@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
+import { ApiRequestBudget } from './src/core/Linux_Shadow_requestBudget.ts';
+import { loadPreviewAssets } from './src/core/Linux_Shadow_previewAssets.ts';
 import { readMitekVpnTelemetry, stripUnverifiedVpnState } from './src/core/Linux_Shadow_vpnTelemetry.ts';
 import { buildRootReport, configuredRunner } from './src/core/Linux_Shadow_rootExecutor.ts';
 import { previewFrameAncestors } from './src/core/Linux_Shadow_previewPolicy.ts';
@@ -24,9 +25,8 @@ const STATE_FILE = path.join(DATA_DIR, 'vm-transmission-state.json');
 // Resolve once, before listening. Never log the credential or allow unauthenticated fallback.
 const frameAncestors = previewFrameAncestors(process.env.SHADOW_PREVIEW_ORIGINS);
 const distDir = path.resolve(process.cwd(), 'dist');
-if (!fs.existsSync(path.join(distDir, 'index.html'))) {
-  throw new Error('Linux_Shadow: missing dist/index.html. Run npm run build or npm start.');
-}
+// Snapshot only the published HTML and JS/CSS at startup; never serve live filesystem paths.
+const previewAssets = loadPreviewAssets(distDir);
 ensurePrivateDataDir(DATA_DIR);
 const operatorToken = resolveOperatorToken(process.env, DATA_DIR);
 const rootCredential = resolveRootCredential(operatorToken);
@@ -46,6 +46,9 @@ const sessions = new Map<string, OperatorSession>();
 const loginFailures = new CredentialFailureLimiter();
 const rootFailures = new CredentialFailureLimiter();
 const MAX_SESSIONS = 128;
+const apiBudget = new ApiRequestBudget();
+const MAX_ACTIVE_API = 32;
+let activeApi = 0;
 const SESSION_IDLE_MS = 15 * 60 * 1000;
 const sessionKey = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
 
@@ -169,8 +172,28 @@ app.use(['/api', '/v1'], (req, res, next) => {
   }
   next();
 });
-// Reject non-internal traffic before parsing bodies.
-app.use(express.json({ limit: '32kb', strict: true }));
+// Bound all API traffic, including malformed bodies and unauthenticated callers.
+app.use(['/api', '/v1'], (req, res, next) => {
+  const wait = apiBudget.take(req.ip ?? 'unknown');
+  if (wait) {
+    res.setHeader('Retry-After', String(wait));
+    res.status(429).json({ ok: false, error: 'Limit żądań API.' });
+    return;
+  }
+  if (activeApi >= MAX_ACTIVE_API) {
+    res.setHeader('Retry-After', '2');
+    res.status(503).json({ ok: false, error: 'Serwer zajęty.' });
+    return;
+  }
+  activeApi++;
+  let released = false;
+  const release = () => { if (!released) { released = true; activeApi--; } };
+  res.once('finish', release);
+  res.once('close', release);
+  next();
+});
+// Parse only API bodies, without compressed payloads.
+app.use('/api', express.json({ limit: '32kb', strict: true, inflate: false }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'double-vpn', enabled: true });
@@ -250,6 +273,11 @@ app.post('/api/vm/root/execute', async (req, res) => {
     res.status(401).json({ ok: false, error: 'Wymagane ponowne uwierzytelnienie operatora.' }); return;
   }
   rootFailures.clear(req.ip ?? 'unknown');
+  if (!req.is('application/json') || !req.body || typeof req.body !== 'object' ||
+      Array.isArray(req.body) || Object.keys(req.body).some(k => k !== 'command' && k !== 'confirmed') ||
+      typeof req.body.command !== 'string' || typeof req.body.confirmed !== 'boolean') {
+    res.status(400).json({ ok: false, error: 'Nieprawidłowe żądanie ROOT.' }); return;
+  }
   if (rootBusy) { res.status(409).json({ ok: false, error: 'Wykonawca zajęty.' }); return; }
   rootBusy = true;
   try {
@@ -270,9 +298,16 @@ app.use(['/api', '/v1'], (req, res) => {
   });
 });
 
-// Serve a single built frontend. No Vite middleware, filesystem watcher or HMR.
-app.get('/', (_req, res) => res.sendFile(path.join(distDir, 'index.html')));
-app.use(express.static(distDir, { index: false, redirect: false, dotfiles: 'deny' }));
+// Serve only the in-memory publication snapshot; no directory traversal, dotfiles or symlinks.
+app.get('/', (_req, res) => {
+  const asset = previewAssets.get('/')!;
+  res.type(asset.type).send(asset.bytes);
+});
+app.get('/assets/:file', (req, res, next) => {
+  const asset = previewAssets.get('/assets/' + req.params.file);
+  if (!asset) { next(); return; }
+  res.type(asset.type).send(asset.bytes);
+});
 // A missing JS/CSS chunk must never receive HTML with a 200 response.
 app.use((_req, res) => res.status(404).type('text').send('Linux_Shadow: resource not found.'));
 app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -284,6 +319,7 @@ app.use((err: unknown, _req: express.Request, res: express.Response, next: expre
 });
 
 const httpServer = http.createServer({ maxHeaderSize: 16384, headersTimeout: 10000, requestTimeout: 30000, keepAliveTimeout: 5000 }, app);
+httpServer.maxConnections = 256;
 httpServer.maxHeadersCount = 64;
 httpServer.maxRequestsPerSocket = 100;
 httpServer.listen(PORT, HOST, () => {

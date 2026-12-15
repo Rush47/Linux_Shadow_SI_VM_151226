@@ -84,3 +84,5 @@ Kod i wyniki GitHub Actions nie potwierdzają działania na konkretnym hoście a
 Dodatkowe zabezpieczenia: domyślny dostęp tylko z loopback, prywatny atomowy zapis stanu, odrębny token ROOT i pin SHA-256 wykonawcy VM. Instrukcje w [Linux_Shadow_ROOT.md](docs/Linux_Shadow_ROOT.md) i [SECURITY.md](SECURITY.md).
 
 Kontrola łańcucha dostaw: `npm run verify:locks`. CI używa przypiętych wersji GitHub Actions i Bun oraz instaluje pakiety bez skryptów instalacyjnych. Oba lockfile muszą być aktualizowane jednocześnie.
+
+Serwer publikuje migawkę produkcyjnego HTML i JS/CSS z chwili uruchomienia. Dodatkowe pliki (np. mapy źródeł) nie są serwowane; przebudowa wymaga restartu. Limity API opisano w SECURITY.md.

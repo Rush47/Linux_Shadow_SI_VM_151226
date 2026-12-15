@@ -21,6 +21,9 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
   }
   fs.mkdirSync(path.join(cwd, 'data'));
   fs.writeFileSync(path.join(cwd, 'data', 'Linux_Shadow_operator-token'), 'test-private-file');
+  fs.writeFileSync(path.join(cwd, 'dist', 'accidental-secret.txt'), 'not-public');
+  fs.writeFileSync(path.join(cwd, 'dist', 'assets', 'debug.js.map'), 'not-public');
+  fs.symlinkSync(path.join(cwd, 'data', 'Linux_Shadow_operator-token'), path.join(cwd, 'dist', 'assets', 'private.js'));
   const server = fileURLToPath(new URL('../../Linux_Shadow_server.ts', import.meta.url));
   const child = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), server], {
     cwd, env: { ...process.env, HOST: '127.0.0.1', PORT: '0',
@@ -64,6 +67,12 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
       }
     }
     assert.equal((await get('/assets/missing.js')).status, 404);
+    assert.equal((await get('/assets/private.js')).status, 404);
+    assert.equal((await get('/assets/debug.js.map')).status, 404);
+    assert.equal((await get('/accidental-secret.txt')).status, 404);
+    fs.writeFileSync(path.join(cwd, 'dist', 'assets', 'new.js'), 'not part of startup snapshot');
+    assert.equal((await get('/assets/new.js')).status, 404);
+    assert.equal((await get('/api/security/shield/session', {method:'POST', headers:{'Content-Type':'application/json','Content-Encoding':'gzip'}, body:'{}'})).status,415);
     assert.equal((await get('/data/Linux_Shadow_operator-token')).status, 404);
     assert.equal((await get('/api/state')).status, 403);
     assert.equal((await get('/api/health', {headers:{'Sec-Fetch-Site':'cross-site'}})).status,403);
@@ -90,6 +99,7 @@ test('built preview serves stable HTML/assets and keeps state and credentials pr
     assert.equal((await get('/api/vm/root/execute', { method: 'POST', headers: rootHeaders, body: JSON.stringify({ command: 'id', confirmed: true }) })).status, 401);
     const rootResult = await get('/api/vm/root/execute', { method: 'POST', headers: { ...rootHeaders, 'X-Root-Operator': 'integration-test-only' }, body: JSON.stringify({ command: 'id', confirmed: true }) });
     assert.equal((await rootResult.json()).report.status, 'rejected');
+    assert.equal((await get('/api/vm/root/execute', {method:'POST', headers:{...rootHeaders,'X-Root-Operator':'integration-test-only'}, body:JSON.stringify({command:'id',confirmed:true,extra:true})})).status,400);
     assert.equal((await get('/api/security/shield/session', { method: 'DELETE', headers: { 'X-Shadow-Session': session.token } })).status, 204);
     assert.equal((await get('/api/state', { headers: { 'X-Shadow-Session': session.token } })).status, 403);
     assert.equal((await get('/api/health')).status, 200);
